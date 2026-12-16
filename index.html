@@ -43,7 +43,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
 .up{color:#7ee2b8;background:rgba(126,226,184,.12)}.dn{color:#ff8a9a;background:rgba(229,56,79,.16)}
 .vs{font-size:12px;color:var(--mut);margin-left:8px}
 .spark{height:56px;margin:10px -22px -16px}
-.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .m{padding:14px 16px}
 .m .l{font-size:12px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:7px}
 .m .l i{width:8px;height:8px;border-radius:3px;display:inline-block}
@@ -146,7 +146,7 @@ const S={
  play:'<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2"/>'};
 const sv=(k,c)=>`<svg viewBox="0 0 24 24" style="color:${c||'currentColor'}">${S[k]}</svg>`;
-const NUM=['gasto','impressoes','alcance','cliques','cliques_link','video_3s','thruplay','views_lp','leads','qualificados','testes','vendas','receita','negocios_etapa','ordem_etapa'];
+const NUM=['gasto','impressoes','alcance','cliques','cliques_link','video_3s','thruplay','views_lp','leads','qualificados','testes','vendas','receita','negocios_etapa','ordem_etapa','visitas_site','checkouts','whatsapp_cliques','leads_site'];
 const ST={tab:'b2c',periodo:'30',plataforma:'',lp:'',origem:'',testes:new URLSearchParams(location.search).get('teste')==='1'};
 let ROWS=[],META={};
 const MOB=()=>window.innerWidth<760;
@@ -176,7 +176,7 @@ const PER=[['hoje','Hoje'],['ontem','Ontem'],['7','Últimos 7 dias'],['15','Últ
 /* ---------- agregação ---------- */
 function base(){return ROWS.filter(r=>(ST.testes||r.teste!=='sim')&&(ST.tab==='b2c'||ST.tab==='b2b'?r.funil===ST.tab:true)&&(!ST.plataforma||r.plataforma===ST.plataforma)&&(!ST.lp||r.lp===ST.lp)&&(!ST.origem||r.origem===ST.origem))}
 function soma(rows){const o={};NUM.forEach(k=>o[k]=0);rows.forEach(r=>{if(r.tipo_linha==='etapa')return;NUM.forEach(k=>o[k]+=r[k]||0)});
- o.cpm=div(o.gasto*1000,o.impressoes);o.ctr=div(o.cliques_link,o.impressoes);o.cpc=div(o.gasto,o.cliques_link);o.cpl=div(o.gasto,o.leads);o.cpq=div(o.gasto,o.qualificados);o.cac=div(o.gasto,o.vendas);
+ o.cpm=div(o.gasto*1000,o.impressoes);o.ctr=div(o.cliques_link,o.impressoes);o.cpc=div(o.gasto,o.cliques_link);o.cpl=div(o.gasto,o.leads);o.cpq=div(o.gasto,o.qualificados);o.cac=div(o.gasto,o.vendas);o.visitas=o.visitas_site||o.views_lp;
  /* leads/qualificados/vendas também podem vir das linhas de etapa do CRM (sem mídia) */
  return o}
 function crm(rows){/* contagem por etapa (linhas tipo etapa) */const m={};rows.filter(r=>r.tipo_linha==='etapa').forEach(r=>{const k=r.etapa;if(!m[k])m[k]={n:0,o:r.ordem_etapa||0};m[k].n+=r.negocios_etapa||0;m[k].o=Math.max(m[k].o,r.ordem_etapa||0)});return m}
@@ -214,11 +214,11 @@ function render(){
   ['Clientes',int(A.vendas),delta(A.vendas,B.vendas),'star',CC,sp('vendas')],
   ['CAC',brl(A.cac),delta(A.cac,B.cac,true),'tgt',CA,(()=>{const g=sp('gasto'),v=sp('vendas');let sg=0,svv=0;return g.map((x,i)=>{sg+=x;svv+=v[i];return svv?sg/svv:0})})()]];
  H.push(`<div class="hero">${hero.map(k=>`<div class="g k" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 50px rgba(0,0,0,.35),0 0 60px -20px ${k[4]}"><div class="kt"><div class="kl"><div class="ic" style="background:${k[4]}26;box-shadow:inset 0 0 0 1px ${k[4]}55">${sv(k[3],k[4])}</div>${k[0]}</div></div><div class="kv">${k[1]}</div>${dlt(k[2])}<span class="vs">vs. período anterior</span>${spark(k[5],k[4])}</div>`).join('')}</div>`);
- const mini=[['Impressões',int(A.impressoes),delta(A.impressoes,B.impressoes),'#c9d3e0'],['CPM',brl(A.cpm),delta(A.cpm,B.cpm,true),'#c9d3e0'],['CTR',pct(A.ctr),delta(A.ctr,B.ctr),'#c9d3e0'],['CPC',brl(A.cpc),delta(A.cpc,B.cpc,true),'#c9d3e0'],['Page views',int(A.views_lp),delta(A.views_lp,B.views_lp),'#c9d3e0'],['Custo por lead',brl(A.cpl),delta(A.cpl,B.cpl,true),'#ff5a6e'],['Qualificados',int(A.qualificados),delta(A.qualificados,B.qualificados),'#c9d3e0'],['Custo por qualif.',brl(A.cpq),delta(A.cpq,B.cpq,true),'#ff5a6e']];
- if(M){const mc=['#5b8cff','#b78cff','#3fd0c9','#3fd0c9','#5b8cff','#ff5a6e','#b78cff','#ffb547'];mini.forEach((m,x)=>m[3]=mc[x])}
+ const mini=[['Impressões',int(A.impressoes),delta(A.impressoes,B.impressoes),'#c9d3e0'],['CPM',brl(A.cpm),delta(A.cpm,B.cpm,true),'#c9d3e0'],['CTR',pct(A.ctr),delta(A.ctr,B.ctr),'#c9d3e0'],['CPC',brl(A.cpc),delta(A.cpc,B.cpc,true),'#c9d3e0'],['Visitas nas LPs',int(A.visitas),delta(A.visitas,B.visitas),'#c9d3e0'],['Checkout iniciado',int(A.checkouts),delta(A.checkouts,B.checkouts),'#c9d3e0'],['Custo por lead',brl(A.cpl),delta(A.cpl,B.cpl,true),'#ff5a6e'],['Qualificados',int(A.qualificados),delta(A.qualificados,B.qualificados),'#c9d3e0'],['Custo por qualif.',brl(A.cpq),delta(A.cpq,B.cpq,true),'#ff5a6e'],['Receita',brl(A.receita),delta(A.receita,B.receita),'#c9d3e0']];
+ if(M){const mc=['#5b8cff','#b78cff','#3fd0c9','#3fd0c9','#5b8cff','#ffb547','#ff5a6e','#b78cff','#ffb547','#3fd0c9'];mini.forEach((m,x)=>m[3]=mc[x])}
  H.push(`<div class="mini">${mini.map(m=>`<div class="g m"><div class="l"><i style="background:${m[3]}"></i>${m[0]}</div><div class="v">${m[1]}</div><div class="d" style="color:${m[2]?(m[2].bom?'#7ee2b8':'#ff8a9a'):'#8a96a8'}">${m[2]?(Math.round(Math.abs(m[2].d*100))===0?'0%':(m[2].d>=0?'+':'−')+nf0.format(Math.abs(m[2].d*100))+'%'):'—'}</div></div>`).join('')}</div>`);
 
- if(ST.tab==='lps'){H.push(`<div class="g card"><div class="ct"><div><h3>Resultado por landing page</h3><p>Leads, qualificados, custo por lead e CAC no período</p></div></div>${tabelaLP(cur,99)}</div>`);H.push(cardAlertas(cur,A,C));fim(H);return}
+ if(ST.tab==='lps'){H.push(`<div class="g card"><div class="ct"><div><h3>Resultado por landing page</h3><p>Visitas, checkout iniciado, leads, custo por lead e CAC no período</p></div></div>${tabelaLP(cur,99)}</div>`);H.push(cardAlertas(cur,A,C));fim(H);return}
  if(ST.tab==='criativos'){H.push(`<div class="g card"><div class="ct"><div><h3>Melhores criativos</h3><p>Por anúncio: investimento, leads, CPL, clientes e CAC</p></div></div>${tabelaCriativos(cur)}</div>`);fim(H);return}
 
  /* funil + rosca */
@@ -253,12 +253,12 @@ function render(){
 }
 function fmtD(s){const [y,m,d]=s.split('-');return d+'/'+m}
 function nomeOrigem(o){return {LP:'Landing page',meta_form:'Formulário Meta','Form nativo Meta':'Formulário Meta',WhatsApp:'WhatsApp',historico_teste:'Histórico (teste)'}[o]||o}
-function tabelaLP(cur,n){const g=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'lp').map(([k,s])=>({k,...s})).filter(x=>x.leads||x.gasto||x.qualificados||x.vendas);
- if(!g.length)return '<div class="empty">Nenhuma landing page com leads ou investimento no período.</div>';
+function tabelaLP(cur,n){const g=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'lp').map(([k,s])=>({k,...s})).filter(x=>x.leads||x.gasto||x.qualificados||x.vendas||x.visitas||x.checkouts);
+ if(!g.length)return '<div class="empty">Nenhuma landing page com visitas, leads ou investimento no período.</div>';
  const cacs=g.map(x=>x.cac).filter(v=>v!=null);const med=cacs.length?cacs.reduce((a,b)=>a+b,0)/cacs.length:null;
- g.sort((a,b)=>b.leads-a.leads);
+ g.sort((a,b)=>b.leads-a.leads||b.checkouts-a.checkouts||b.visitas-a.visitas);
  const tag=x=>{if(x.cac==null||med==null)return ['#8a96a8','sem venda'];const r=x.cac/med;return r<=.9?['#7ee2b8','ótima']:r<=1.2?['#f4c28a','boa']:['#ff5a6e','atenção']};
- return `<table><tr><th>Landing page</th><th>Leads</th><th class="hide-m">Qualif.</th><th>CPL</th><th>CAC</th><th class="hide-m"></th></tr>${g.slice(0,n).map(t=>{const tg=tag(t);return `<tr><td title="${esc(t.k)}">${esc(MOB()?t.k.slice(0,14):t.k)}</td><td>${nf0.format(t.leads)}</td><td class="hide-m">${nf0.format(t.qualificados)}</td><td>${brl(t.cpl)}</td><td>${brl(t.cac)}</td><td class="hide-m"><span class="tag" style="color:${tg[0]};background:${tg[0]}22">${tg[1]}</span></td></tr>`}).join('')}</table>`}
+ return `<table><tr><th>Landing page</th><th class="hide-m">Visitas</th><th class="hide-m">Checkout</th><th>Leads</th><th class="hide-m">Qualif.</th><th>CPL</th><th>CAC</th><th class="hide-m"></th></tr>${g.slice(0,n).map(t=>{const tg=tag(t);return `<tr><td title="${esc(t.k)}">${esc(MOB()?t.k.slice(0,14):t.k)}</td><td class="hide-m">${nf0.format(t.visitas)}</td><td class="hide-m">${nf0.format(t.checkouts)}</td><td>${nf0.format(t.leads)}</td><td class="hide-m">${nf0.format(t.qualificados)}</td><td>${brl(t.cpl)}</td><td>${brl(t.cac)}</td><td class="hide-m"><span class="tag" style="color:${tg[0]};background:${tg[0]}22">${tg[1]}</span></td></tr>`}).join('')}</table>`}
 function tabelaCriativos(cur){const rows=cur.filter(r=>r.tipo_linha!=='etapa'&&r.anuncio_id);const g=grupo(rows,'anuncio_id').map(([k,s,v])=>({k,nome:(v.find(x=>x.anuncio)||{}).anuncio||k,...s})).filter(x=>x.gasto||x.leads).sort((a,b)=>(a.cpl??1e12)-(b.cpl??1e12));
  if(!g.length)return '<div class="empty">Os criativos aparecem aqui quando os anúncios tiverem investimento no período (Meta liga com o token; Google já está conectado).</div>';
  return `<table><tr><th>Anúncio</th><th>Invest.</th><th>Leads</th><th>CPL</th><th class="hide-m">Clientes</th><th class="hide-m">CAC</th></tr>${g.slice(0,20).map(t=>`<tr><td title="${esc(t.nome)}">${esc((MOB()?t.nome.slice(0,16):t.nome.slice(0,42)))}</td><td>${brl(t.gasto)}</td><td>${nf0.format(t.leads)}</td><td>${brl(t.cpl)}</td><td class="hide-m">${nf0.format(t.vendas)}</td><td class="hide-m">${brl(t.cac)}</td></tr>`).join('')}</table>`}
