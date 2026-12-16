@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow,noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Resultados MOMAI</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/PlusJakartaSans.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:block}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#E5384F;--teal:#f4f6f9;--blue:#c9d3e0;--lilac:#b78cff;--amber:#ffb547;--txt:#f5f7fb;--mut:#9fb0c6;--line:rgba(255,255,255,.14)}
 body{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;color:var(--txt);background:#070b12;min-height:100vh}
@@ -107,13 +107,25 @@ body.mob .hide-m{display:none}
 .pill{border:0;background:transparent;cursor:pointer;font-family:inherit}
 .pill:not(.on):hover{background:rgba(255,255,255,.07)}
 .f{display:block;cursor:pointer;position:relative}
-.f select{display:block;width:100%;margin-top:3px;font:600 15px 'Plus Jakarta Sans',sans-serif;color:var(--txt);background:transparent;border:0;outline:0;appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:18px}
+.f select{display:block;width:100%;margin-top:3px;font:600 15px 'Plus Jakarta Sans',sans-serif;-webkit-text-size-adjust:100%;color:var(--txt);background:transparent;border:0;outline:0;appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:18px}
 .f select option{color:#14161A;background:#fff}
 .f:after{content:"▾";position:absolute;right:14px;bottom:11px;font-size:13px;color:#dfe7f2;pointer-events:none}
 .dl.nd{color:#8a96a8;background:rgba(255,255,255,.06)}
 .empty{padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.14);color:var(--mut);font-size:13px;line-height:1.5;text-align:center}
 .axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11.5px;margin-top:6px}
-body.mob .f select{font-size:14px}
+body.mob .f select{font-size:15px;color:#fff}
+body.mob{--teal:#3fd0c9;--blue:#5b8cff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.mob .bg{background:radial-gradient(700px 520px at 0% -4%,rgba(229,56,79,.50),transparent 62%),radial-gradient(620px 560px at 100% 14%,rgba(91,140,255,.34),transparent 62%),radial-gradient(620px 640px at 80% 70%,rgba(183,140,255,.26),transparent 62%),radial-gradient(600px 600px at 0% 88%,rgba(63,208,201,.22),transparent 62%),linear-gradient(160deg,#0d1220,#080b13 60%,#0b0f1c)}
+body.mob .dot{background:#3fd0c9;box-shadow:0 0 0 5px rgba(63,208,201,.18),0 0 16px #3fd0c9}
+body.mob .hdr{padding:16px 16px}
+body.mob h1{font-size:22px;line-height:1.12}
+body.mob .brand{gap:12px}
+body.mob .nav{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.mob .nav::-webkit-scrollbar{display:none}
+body.mob .pill{flex:none}
+body.mob .f{padding:10px 12px;min-height:58px}
+body.mob .f:after{right:12px}
+body.mob .kv{font-size:26px}
 </style><script src="https://accounts.google.com/gsi/client" async defer onload="gisPronto()"></script>
 <link rel="icon" href="https://framerusercontent.com/images/DZTz2RkEpVLh64iUM69zkNhNwEs.jpg">
 </head>
@@ -187,21 +199,23 @@ function render(){
  const H=[];
  const perTxt=(PER.find(p=>p[0]===ST.periodo)||[,''])[1];
  const atual=META.atualizado?`Atualizado ${esc(META.atualizado)}`:'Atualiza de hora em hora';
- H.push(`<div class="g hdr"><div class="brand"><div class="logo">M</div><div><h1>Resultados MOMAI</h1><div class="sub">Funis, campanhas, CRM e redes sociais em um só lugar</div></div></div><div style="display:flex;gap:14px;align-items:center">${ST.testes?'<span class="chip" style="color:#ffd38a;border-color:rgba(255,211,138,.4)">Com dados de teste</span>':''}<span class="chip hide-m">${perTxt} · vs. período anterior</span><div class="live"><span class="dot"></span><span class="t">${atual}</span></div></div></div>`);
+ H.push(`<div class="g hdr"><div class="brand"><div class="logo">M</div><div><h1>Resultados${MOB()?"<br>":" "}MOMAI</h1><div class="sub">Funis, campanhas, CRM e redes sociais em um só lugar</div></div></div><div style="display:flex;gap:14px;align-items:center">${ST.testes?'<span class="chip" style="color:#ffd38a;border-color:rgba(255,211,138,.4)">Com dados de teste</span>':''}<span class="chip hide-m">${perTxt} · vs. período anterior</span>${MOB()?`<span class="chip">${esc(META.atualizado?("Atualizado "+META.atualizado):"De hora em hora")}</span>`:""}<div class="live"><span class="dot"></span><span class="t">${atual}</span></div></div></div>`);
  const tabs=[['b2c','Pessoa física','heart'],['b2b','Empresas','bld'],['lps','LPs','page'],['criativos','Criativos','play'],['redes','Redes sociais','star']];
  H.push(`<div class="g nav">${tabs.map(t=>`<button class="pill ${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${sv(t[2])}${t[1]}</button>`).join('')}</div>`);
- const uniq=k=>[...new Set(ROWS.filter(r=>ST.testes||r.teste!=='sim').map(r=>r[k]).filter(Boolean))].sort();
- H.push(`<div class="g filters"><label class="f"><small>Período</small><select data-f="periodo">${opt(PER,ST.periodo)}</select></label><label class="f"><small>Plataforma</small><select data-f="plataforma">${opt(uniq('plataforma'),ST.plataforma,'Meta + Google')}</select></label><label class="f"><small>Landing page</small><select data-f="lp">${opt(uniq('lp'),ST.lp,'Todas')}</select></label><label class="f"><small>Origem do lead</small><select data-f="origem">${opt(uniq('origem'),ST.origem,'Todas')}</select></label></div>`);
+ const FIX={plataforma:['Meta','Google','WhatsApp direto','Vendedor','Outros','Sem origem'],lp:['/','/teste-gratis-7-dias-v1','/planos-v1','/quiz-teste-gratis-v1','/quiz-planos-v1','/demo-v1','/empresas-v1'],origem:['LP','Form nativo Meta','WhatsApp','Vendedor','Sem origem']};
+ const uniq=k=>[...new Set([...(FIX[k]||[]),...ROWS.filter(r=>ST.testes||r.teste!=='sim').map(r=>r[k]).filter(v=>v&&v!=='(sem lp)')])];
+ H.push(`<div class="g filters"><label class="f"><small>Período</small><select data-f="periodo">${opt(PER,ST.periodo)}</select></label><label class="f"><small>Plataforma</small><select data-f="plataforma">${opt(uniq('plataforma'),ST.plataforma,'Meta + Google')}</select></label><label class="f"><small>Landing page</small><select data-f="lp">${opt(uniq('lp').map(l=>[l,l==='/'?'Home (/)':l]),ST.lp,'Todas')}</select></label><label class="f"><small>Origem do lead</small><select data-f="origem">${opt(uniq('origem').map(o=>[o,nomeOrigem(o)]),ST.origem,'Todas')}</select></label></div>`);
 
  if(ST.tab==='redes'){H.push(vazio('Redes sociais','Seguidores, alcance e melhores vídeos do Instagram e do Facebook.','Esta aba se liga sozinha quando o token da Meta for colado no script (aguardando a Lion Forge aprovar o app MOMAI Dashboard).'));fim(H);return}
 
- const sp=k=>porDia(cur,J,k);
+ const sp=k=>porDia(cur,J,k);const M=MOB();const CL=M?'#3fd0c9':'#f4f6f9',CC=M?'#5b8cff':'#f4f6f9',CA=M?'#ffb547':'#ff5a6e';
  const hero=[['Investimento',brl(A.gasto),delta(A.gasto,B.gasto,false),'cash','#ff5a6e',sp('gasto')],
-  ['Leads',int(A.leads),delta(A.leads,B.leads),'user','#f4f6f9',sp('leads')],
-  ['Clientes',int(A.vendas),delta(A.vendas,B.vendas),'star','#f4f6f9',sp('vendas')],
-  ['CAC',brl(A.cac),delta(A.cac,B.cac,true),'tgt','#ff5a6e',(()=>{const g=sp('gasto'),v=sp('vendas');let sg=0,svv=0;return g.map((x,i)=>{sg+=x;svv+=v[i];return svv?sg/svv:0})})()]];
+  ['Leads',int(A.leads),delta(A.leads,B.leads),'user',CL,sp('leads')],
+  ['Clientes',int(A.vendas),delta(A.vendas,B.vendas),'star',CC,sp('vendas')],
+  ['CAC',brl(A.cac),delta(A.cac,B.cac,true),'tgt',CA,(()=>{const g=sp('gasto'),v=sp('vendas');let sg=0,svv=0;return g.map((x,i)=>{sg+=x;svv+=v[i];return svv?sg/svv:0})})()]];
  H.push(`<div class="hero">${hero.map(k=>`<div class="g k" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 50px rgba(0,0,0,.35),0 0 60px -20px ${k[4]}"><div class="kt"><div class="kl"><div class="ic" style="background:${k[4]}26;box-shadow:inset 0 0 0 1px ${k[4]}55">${sv(k[3],k[4])}</div>${k[0]}</div></div><div class="kv">${k[1]}</div>${dlt(k[2])}<span class="vs">vs. período anterior</span>${spark(k[5],k[4])}</div>`).join('')}</div>`);
  const mini=[['Impressões',int(A.impressoes),delta(A.impressoes,B.impressoes),'#c9d3e0'],['CPM',brl(A.cpm),delta(A.cpm,B.cpm,true),'#c9d3e0'],['CTR',pct(A.ctr),delta(A.ctr,B.ctr),'#c9d3e0'],['CPC',brl(A.cpc),delta(A.cpc,B.cpc,true),'#c9d3e0'],['Page views',int(A.views_lp),delta(A.views_lp,B.views_lp),'#c9d3e0'],['Custo por lead',brl(A.cpl),delta(A.cpl,B.cpl,true),'#ff5a6e'],['Qualificados',int(A.qualificados),delta(A.qualificados,B.qualificados),'#c9d3e0'],['Custo por qualif.',brl(A.cpq),delta(A.cpq,B.cpq,true),'#ff5a6e']];
+ if(M){const mc=['#5b8cff','#b78cff','#3fd0c9','#3fd0c9','#5b8cff','#ff5a6e','#b78cff','#ffb547'];mini.forEach((m,x)=>m[3]=mc[x])}
  H.push(`<div class="mini">${mini.map(m=>`<div class="g m"><div class="l"><i style="background:${m[3]}"></i>${m[0]}</div><div class="v">${m[1]}</div><div class="d" style="color:${m[2]?(m[2].bom?'#7ee2b8':'#ff8a9a'):'#8a96a8'}">${m[2]?(Math.round(Math.abs(m[2].d*100))===0?'0%':(m[2].d>=0?'+':'−')+nf0.format(Math.abs(m[2].d*100))+'%'):'—'}</div></div>`).join('')}</div>`);
 
  if(ST.tab==='lps'){H.push(`<div class="g card"><div class="ct"><div><h3>Resultado por landing page</h3><p>Leads, qualificados, custo por lead e CAC no período</p></div></div>${tabelaLP(cur,99)}</div>`);H.push(cardAlertas(cur,A,C));fim(H);return}
@@ -210,12 +224,12 @@ function render(){
  /* funil + rosca */
  const etapas=Object.entries(C).filter(([k,v])=>v.o>0).sort((a,b)=>a[1].o-b[1].o);
  const perd=Object.entries(C).filter(([k,v])=>v.o<=0).reduce((s,[k,v])=>s+v.n,0);
- const cores=['#E5384F','#ea5167','#ef6b7f','#f48a9a','#f7aab6','#f4f6f9','#f4f6f9'];
+ const cores=MOB()?['#ff5a6e','#ff6f7f','#ff8a72','#ffb547','#ffc46b']:['#E5384F','#ea5167','#ef6b7f','#f48a9a','#f7aab6','#f4f6f9','#f4f6f9'];const fimC=MOB()?'#3fd0c9':'#f4f6f9';
  const topo=etapas.length?Math.max(...etapas.map(e=>e[1].n)):0;
- const fun=etapas.length?etapas.map(([n,v],i)=>{const c=i===etapas.length-1?'#f4f6f9':cores[Math.min(i,4)];const ant=i?etapas[i-1][1].n:0;return `<div class="fr"><div class="n">${esc(n)}</div><div><div class="bar" style="width:${Math.max(18,topo?v.n/topo*100:18)}%;background:linear-gradient(90deg,${c},${c}aa)"><span style="color:${i===etapas.length-1?'#14161A':'#fff'}">${nf0.format(v.n)}</span></div></div><div class="c">${i?`<b>${ant?nf0.format(v.n/ant*100)+'%':'—'}</b>da etapa`:'<b>100%</b>entrada'}</div></div>`}).join(''):`<div class="empty">Nenhum negócio do CRM neste período e filtro.</div>`;
+ const fun=etapas.length?etapas.map(([n,v],i)=>{const c=i===etapas.length-1?fimC:cores[Math.min(i,4)];const ant=i?etapas[i-1][1].n:0;return `<div class="fr"><div class="n">${esc(n)}</div><div><div class="bar" style="width:${Math.max(18,topo?v.n/topo*100:18)}%;background:linear-gradient(90deg,${c},${c}aa)"><span style="color:${i===etapas.length-1&&!MOB()?'#14161A':'#fff'}">${nf0.format(v.n)}</span></div></div><div class="c">${i?`<b>${ant?nf0.format(v.n/ant*100)+'%':'—'}</b>da etapa`:'<b>100%</b>entrada'}</div></div>`}).join(''):`<div class="empty">Nenhum negócio do CRM neste período e filtro.</div>`;
  const convTot=etapas.length>1&&etapas[0][1].n?etapas[etapas.length-1][1].n/etapas[0][1].n:null;
  const orig=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'origem').map(([k,s])=>[k,s.leads]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- const totL=orig.reduce((s,x)=>s+x[1],0);const pal=['#E5384F','#f4f6f9','#ff9aa8','#8a96a8','#c9d3e0','#b84a5c'];
+ const totL=orig.reduce((s,x)=>s+x[1],0);const pal=MOB()?['#ff5a6e','#3fd0c9','#5b8cff','#b78cff','#ffb547','#8a96a8']:['#E5384F','#f4f6f9','#ff9aa8','#8a96a8','#c9d3e0','#b84a5c'];
  const R=70,Cc=2*Math.PI*R;let off=0,arcs='';
  if(totL)orig.forEach((d,i)=>{const L=d[1]/totL*Cc;arcs+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${pal[i%6]}" stroke-width="26" stroke-dasharray="${Math.max(L-3,1)} ${Cc}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)" style="filter:drop-shadow(0 0 8px ${pal[i%6]}88)"/>`;off+=L});
  else arcs=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="26"/>`;
@@ -226,19 +240,19 @@ function render(){
  const L1=sp('leads'),L2=sp('vendas');const W=MOB()?360:820,HH=MOB()?170:230;const mx=Math.max(4,...L1,...L2.map(x=>x*4));
  const pth=v=>v.map((y,i)=>`${i?'L':'M'}${(i/Math.max(1,v.length-1)*W).toFixed(1)},${(HH-8-y/mx*(HH-24)).toFixed(1)}`).join(' ');
  let grid='';for(let i=0;i<5;i++){const y=8+i*(HH-24)/4;grid+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/>`}
- const area=`<svg viewBox="0 0 ${W} ${HH}" width="100%" height="${HH}" preserveAspectRatio="none"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a6e" stop-opacity="0"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f9" stop-opacity=".55"/><stop offset="1" stop-color="#f4f6f9" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${pth(L1)} L${W},${HH} L0,${HH}Z" fill="url(#a1)"/><path d="${pth(L1)}" fill="none" stroke="#ff5a6e" stroke-width="3" style="filter:drop-shadow(0 0 6px #ff5a6e)"/><path d="${pth(L2.map(x=>x*4))} L${W},${HH} L0,${HH}Z" fill="url(#a2)"/><path d="${pth(L2.map(x=>x*4))}" fill="none" stroke="#f4f6f9" stroke-width="3" style="filter:drop-shadow(0 0 6px #f4f6f9)"/></svg><div class="axis"><span>${fmtD(J.ini)}</span><span>${fmtD(J.fim)}</span></div>`;
+ const area=`<svg viewBox="0 0 ${W} ${HH}" width="100%" height="${HH}" preserveAspectRatio="none"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a6e" stop-opacity="0"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${MOB()?"#3fd0c9":"#f4f6f9"}" stop-opacity=".55"/><stop offset="1" stop-color="${MOB()?"#3fd0c9":"#f4f6f9"}" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${pth(L1)} L${W},${HH} L0,${HH}Z" fill="url(#a1)"/><path d="${pth(L1)}" fill="none" stroke="#ff5a6e" stroke-width="3" style="filter:drop-shadow(0 0 6px #ff5a6e)"/><path d="${pth(L2.map(x=>x*4))} L${W},${HH} L0,${HH}Z" fill="url(#a2)"/><path d="${pth(L2.map(x=>x*4))}" fill="none" stroke="${MOB()?"#3fd0c9":"#f4f6f9"}" stroke-width="3" style="filter:drop-shadow(0 0 6px ${MOB()?"#3fd0c9":"#f4f6f9"})"/></svg><div class="axis"><span>${fmtD(J.ini)}</span><span>${fmtD(J.fim)}</span></div>`;
  const can=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'plataforma').map(([k,s])=>({k,cac:s.cac,leads:s.leads,gasto:s.gasto,vendas:s.vendas,cpl:s.cpl})).filter(c=>c.leads||c.gasto||c.vendas).sort((a,b)=>(a.cac??1e12)-(b.cac??1e12));
- const corC=k=>/meta/i.test(k)?'#E5384F':/google/i.test(k)?'#f4f6f9':'#8a96a8';const maxC=Math.max(1,...can.map(c=>c.cac||0));
+ const corC=k=>/meta/i.test(k)?'#E5384F':/google/i.test(k)?(MOB()?'#5b8cff':'#f4f6f9'):(MOB()?'#3fd0c9':'#8a96a8');const maxC=Math.max(1,...can.map(c=>c.cac||0));
  const rk=can.length?can.slice(0,4).map(c=>`<div class="r"><span>${esc(c.k)}</span><div class="t"><div style="width:${c.cac?Math.max(8,c.cac/maxC*100):4}%;background:linear-gradient(90deg,${corC(c.k)},${corC(c.k)}88);box-shadow:0 0 12px ${corC(c.k)}"></div></div><span style="text-align:right">${c.cac==null?(c.vendas?'R$ 0':'sem venda'):brl(c.cac)}</span></div>`).join(''):'<div class="empty">Sem investimento nem leads no período.</div>';
  const pago=can.filter(c=>c.cac!=null&&c.gasto>0);const best=pago[0];
  const dest=best?`<b style="color:#7ee2b8">Destaque:</b> ${esc(best.k)} traz ${totL?nf0.format(best.leads/totL*100):0}% dos leads com o menor CAC pago (${brl(best.cac)}).`:`<b style="color:#ffd38a">Aguardando:</b> o destaque aparece quando houver investimento e venda no período.`;
  const cards3=can.slice(0,3).map(c=>`<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)"><div style="font-size:11.5px;color:#9fb0c6;font-weight:600">${esc(c.k)}</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:${corC(c.k)==='#E5384F'?'#ff8a9a':corC(c.k)}">${nf0.format(c.leads)} leads</div></div>`).join('');
- H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Leads e clientes por dia</h3><p>${perTxt}</p></div><div class="leg"><span><i style="background:#ff5a6e"></i>Leads</span><span><i style="background:#f4f6f9"></i>Clientes</span></div></div>${area}</div><div class="g card"><div class="ct"><div><h3>Melhor canal</h3><p>CAC por canal (quanto menor, melhor)</p></div></div><div class="rk">${rk}</div><div style="margin-top:22px;padding:14px;border-radius:16px;background:rgba(244,246,249,.1);border:1px solid rgba(244,246,249,.3);font-size:13px;line-height:1.45">${dest}</div>${cards3?`<div style="display:grid;grid-template-columns:repeat(${Math.min(3,can.length)},1fr);gap:10px;margin-top:16px">${cards3}</div>`:''}</div></div>`);
+ H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Leads e clientes por dia</h3><p>${perTxt}</p></div><div class="leg"><span><i style="background:#ff5a6e"></i>Leads</span><span><i style="background:${MOB()?"#3fd0c9":"#f4f6f9"}"></i>Clientes</span></div></div>${area}</div><div class="g card"><div class="ct"><div><h3>Melhor canal</h3><p>CAC por canal (quanto menor, melhor)</p></div></div><div class="rk">${rk}</div><div style="margin-top:22px;padding:14px;border-radius:16px;background:rgba(244,246,249,.1);border:1px solid rgba(244,246,249,.3);font-size:13px;line-height:1.45">${dest}</div>${cards3?`<div style="display:grid;grid-template-columns:repeat(${Math.min(3,can.length)},1fr);gap:10px;margin-top:16px">${cards3}</div>`:''}</div></div>`);
  H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Resultado por landing page</h3><p>Leads, qualificados, custo por lead e CAC</p></div></div>${tabelaLP(cur,5)}</div>${cardAlertas(cur,A,C,etapas)}</div>`);
  fim(H);
 }
 function fmtD(s){const [y,m,d]=s.split('-');return d+'/'+m}
-function nomeOrigem(o){return {LP:'LP + WhatsApp',meta_form:'Formulário Meta',historico_teste:'Histórico (teste)'}[o]||o}
+function nomeOrigem(o){return {LP:'Landing page',meta_form:'Formulário Meta','Form nativo Meta':'Formulário Meta',WhatsApp:'WhatsApp',historico_teste:'Histórico (teste)'}[o]||o}
 function tabelaLP(cur,n){const g=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'lp').map(([k,s])=>({k,...s})).filter(x=>x.leads||x.gasto||x.qualificados||x.vendas);
  if(!g.length)return '<div class="empty">Nenhuma landing page com leads ou investimento no período.</div>';
  const cacs=g.map(x=>x.cac).filter(v=>v!=null);const med=cacs.length?cacs.reduce((a,b)=>a+b,0)/cacs.length:null;
