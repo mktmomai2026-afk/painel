@@ -1,9 +1,273 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MOMAI</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbxgPZrwobZ3Z0uHQUDuAhC2wbNscc9k3TwtMKjeQGKbSKyj6kS3nKAxJqjJAenkGmIgtQ/exec">
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d0d12;color:#fff;font-family:system-ui,sans-serif}a{color:#E5384F}</style>
-</head><body><p>Abrindo o painel… <a href="https://script.google.com/macros/s/AKfycbxgPZrwobZ3Z0uHQUDuAhC2wbNscc9k3TwtMKjeQGKbSKyj6kS3nKAxJqjJAenkGmIgtQ/exec">toque aqui</a> se não abrir.</p>
-<script>location.replace("https://script.google.com/macros/s/AKfycbxgPZrwobZ3Z0uHQUDuAhC2wbNscc9k3TwtMKjeQGKbSKyj6kS3nKAxJqjJAenkGmIgtQ/exec");</script></body></html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow,noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resultados MOMAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#E5384F;--teal:#f4f6f9;--blue:#c9d3e0;--lilac:#b78cff;--amber:#ffb547;--txt:#f5f7fb;--mut:#9fb0c6;--line:rgba(255,255,255,.14)}
+body{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;color:var(--txt);background:#070b12;min-height:100vh}
+.stage{position:relative;padding:28px 36px 40px;min-height:100vh;overflow:hidden}
+.wrap{max-width:1368px;margin:0 auto}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(1100px 700px at 8% -5%,rgba(229,56,79,.50),transparent 60%),radial-gradient(900px 700px at 100% 18%,rgba(150,30,50,.38),transparent 60%),radial-gradient(900px 800px at 75% 80%,rgba(229,56,79,.22),transparent 60%),radial-gradient(800px 700px at 0% 75%,rgba(185,166,255,.14),transparent 60%),linear-gradient(160deg,#151018,#0b0a10 60%,#120c12)}
+.bg:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;mask:linear-gradient(#000,transparent 70%)}
+.orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.9}
+.wrap{position:relative;z-index:1;display:flex;flex-direction:column;gap:18px}
+.g{position:relative;border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07));backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.05),0 20px 50px rgba(0,0,0,.35)}
+.g:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 65%,rgba(255,255,255,.25));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.g:after{content:"";position:absolute;left:12%;right:12%;top:0;height:40%;border-radius:0 0 50% 50%;background:radial-gradient(ellipse at top,rgba(255,255,255,.14),transparent 70%);pointer-events:none}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 24px}
+.brand{display:flex;align-items:center;gap:16px}
+.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#ff5a6e,#c41f38);display:grid;place-items:center;font-weight:800;font-size:28px;box-shadow:0 10px 30px rgba(229,56,79,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.live{display:flex;align-items:center;gap:10px;font-size:14px;color:#d7e1ee}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 5px rgba(244,246,249,.18),0 0 16px var(--teal)}
+.chip{white-space:nowrap;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px;color:#dfe7f2}
+.nav{display:flex;gap:8px;padding:8px}
+.pill{display:flex;align-items:center;gap:9px;padding:12px 20px;border-radius:18px;font-weight:600;font-size:15px;color:#c9d4e3}
+.pill svg{width:18px;height:18px;opacity:.85}
+.pill.on{background:linear-gradient(145deg,#ff5a6e,#d42a43);color:#fff;box-shadow:0 10px 26px rgba(229,56,79,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px}
+.f{border-radius:16px;background:rgba(5,9,18,.35);border:1px solid var(--line);padding:10px 14px}
+.f small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.f b{display:block;font-size:15px;font-weight:600;margin-top:3px}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.k{padding:20px 22px 16px;overflow:hidden}
+.kt{display:flex;align-items:center;justify-content:space-between}
+.kl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#d5deea}
+.ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+.ic svg{width:18px;height:18px}
+.kv{font-size:42px;font-weight:800;letter-spacing:-.03em;margin:14px 0 4px}
+.dl{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:999px}
+.up{color:#7ee2b8;background:rgba(126,226,184,.12)}.dn{color:#ff8a9a;background:rgba(229,56,79,.16)}
+.vs{font-size:12px;color:var(--mut);margin-left:8px}
+.spark{height:56px;margin:10px -22px -16px}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.m{padding:14px 16px}
+.m .l{font-size:12px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:7px}
+.m .l i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.m .v{font-size:23px;font-weight:800;margin-top:6px;letter-spacing:-.02em}
+.m .d{font-size:11.5px;font-weight:700;margin-top:3px}
+.row{display:grid;gap:16px}
+.card{padding:22px 24px}
+.ct{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.ct h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.ct p{font-size:12.5px;color:var(--mut);margin-top:3px}
+.fun{display:flex;flex-direction:column;gap:9px}
+.fr{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:12px}
+.fr .n{font-size:13.5px;color:#dbe4ef;font-weight:600}
+.bar{height:34px;border-radius:11px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.bar span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800;font-size:14px}
+.fr .c{font-size:12px;color:var(--mut);text-align:right}
+.fr .c b{color:#fff;font-size:13px;display:block}
+.leg{display:flex;gap:16px;font-size:12.5px;color:#cfd9e6}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13.5px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);text-align:right;font-weight:700;padding:0 10px}
+th:first-child,td:first-child{text-align:left}
+td{padding:11px 10px;text-align:right;background:rgba(255,255,255,.05);font-weight:600}
+td:first-child{border-radius:12px 0 0 12px}td:last-child{border-radius:0 12px 12px 0}
+.tag{padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700}
+.al{display:flex;flex-direction:column;gap:10px}
+.a{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.a .b{width:6px;border-radius:6px;flex:none}
+.a h4{font-size:13.5px;font-weight:700}
+.a p{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
+.rk{display:flex;flex-direction:column;gap:14px}
+.rk .r{display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center;font-size:13.5px;font-weight:600}
+.rk .t{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.rk .t div{height:100%;border-radius:8px}
+.foot{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;padding:4px 6px}
+.sample{position:absolute;right:36px;top:8px;font-size:11px;color:#ffd38a;letter-spacing:.06em;z-index:3}
+/* mobile */
+body.mob .stage{padding:16px 14px 28px}
+body.mob .hdr{padding:14px 16px}
+body.mob h1{font-size:22px}body.mob .logo{width:42px;height:42px;font-size:22px;border-radius:13px}
+body.mob .live span.t{display:none}body.mob .sub{display:none}body.mob .chip{padding:6px 10px;font-size:11px}
+body.mob .nav{flex-wrap:wrap;gap:6px}
+body.mob .pill{padding:9px 12px;font-size:13px;white-space:nowrap}
+body.mob .filters{grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+body.mob .hero{grid-template-columns:1fr 1fr;gap:10px}
+body.mob .k{padding:14px 14px 10px}
+body.mob .kv{font-size:27px;margin:10px 0 4px}
+body.mob .kl{font-size:12.5px}
+body.mob .ic{width:28px;height:28px;border-radius:9px}
+body.mob .vs{display:none}
+body.mob .spark{height:40px;margin:8px -14px -10px}
+body.mob .mini{grid-template-columns:1fr 1fr;gap:8px}
+body.mob .m{padding:10px 10px}
+body.mob .m .v{font-size:20px}
+body.mob .m .l{font-size:11.5px}
+body.mob .row{grid-template-columns:1fr!important}
+body.mob .fr{grid-template-columns:100px 1fr 52px;gap:8px}
+body.mob .fr .n{font-size:12px}
+body.mob .card{padding:18px 16px}
+body.mob .hide-m{display:none}
+.pill{border:0;background:transparent;cursor:pointer;font-family:inherit}
+.pill:not(.on):hover{background:rgba(255,255,255,.07)}
+.f{display:block;cursor:pointer;position:relative}
+.f select{display:block;width:100%;margin-top:3px;font:600 15px 'Plus Jakarta Sans',sans-serif;color:var(--txt);background:transparent;border:0;outline:0;appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:18px}
+.f select option{color:#14161A;background:#fff}
+.f:after{content:"▾";position:absolute;right:14px;bottom:11px;font-size:13px;color:#dfe7f2;pointer-events:none}
+.dl.nd{color:#8a96a8;background:rgba(255,255,255,.06)}
+.empty{padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.14);color:var(--mut);font-size:13px;line-height:1.5;text-align:center}
+.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11.5px;margin-top:6px}
+body.mob .f select{font-size:14px}
+</style><script src="https://accounts.google.com/gsi/client" async defer onload="gisPronto()"></script>
+<link rel="icon" href="https://framerusercontent.com/images/DZTz2RkEpVLh64iUM69zkNhNwEs.jpg">
+</head>
+<body>
+<div class="stage"><div class="bg"></div>
+<div class="wrap" id="app"><div class="g card"><div class="empty">Abrindo o painel…</div></div></div></div>
+<!--DADOS-->
+<script>/* MOMAI Painel de Resultados v1 (16/12/2026)
+   Visual = prévia aprovada pelo Alê em 16/12. Dados = aba "Base Looker" da planilha central,
+   lidos pelo Apps Script (getPainelData) e agregados aqui no navegador. */
+const S={
+ cash:'<path d="M3 7h18v10H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+ user:'<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ tgt:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+ bld:'<path d="M5 21V5h9v16M14 9h5v12M8 9h3M8 13h3M8 17h3" fill="none" stroke="currentColor" stroke-width="2"/>',
+ page:'<path d="M6 3h9l4 4v14H6z M15 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ play:'<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
+ heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2"/>'};
+const sv=(k,c)=>`<svg viewBox="0 0 24 24" style="color:${c||'currentColor'}">${S[k]}</svg>`;
+const NUM=['gasto','impressoes','alcance','cliques','cliques_link','video_3s','thruplay','views_lp','leads','qualificados','testes','vendas','receita','negocios_etapa','ordem_etapa'];
+const ST={tab:'b2c',periodo:'30',plataforma:'',lp:'',origem:'',testes:new URLSearchParams(location.search).get('teste')==='1'};
+let ROWS=[],META={};
+const MOB=()=>window.innerWidth<760;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- formatos ---------- */
+const nf0=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}),nf2=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const brl=v=>v==null||!isFinite(v)?'—':'R$ '+(v>=1000?nf0.format(v):nf2.format(v));
+const nf1=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});const int=v=>v>=100000?nf1.format(v/1000)+' mil':nf0.format(v||0);
+const pct=v=>v==null||!isFinite(v)?'—':nf2.format(v*100)+'%';
+const div=(a,b)=>b>0?a/b:null;
+
+/* ---------- datas ---------- */
+const dkey=d=>d.toISOString().slice(0,10);
+function hojeSP(){const s=new Date().toLocaleString('en-CA',{timeZone:'America/Sao_Paulo'}).slice(0,10);return new Date(s+'T00:00:00Z')}
+function janela(p){const h=hojeSP();let ini,fim=new Date(h);
+ if(p==='hoje')ini=new Date(h);
+ else if(p==='ontem'){ini=new Date(h);ini.setUTCDate(ini.getUTCDate()-1);fim=new Date(ini)}
+ else if(p==='mes'){ini=new Date(Date.UTC(h.getUTCFullYear(),h.getUTCMonth(),1))}
+ else if(p==='mesant'){ini=new Date(Date.UTC(h.getUTCFullYear(),h.getUTCMonth()-1,1));fim=new Date(Date.UTC(h.getUTCFullYear(),h.getUTCMonth(),0))}
+ else if(p==='tri'){ini=new Date(h);ini.setUTCDate(ini.getUTCDate()-89)}
+ else{ini=new Date(h);ini.setUTCDate(ini.getUTCDate()-(+p-1))}
+ const dias=Math.round((fim-ini)/864e5)+1;const pf=new Date(ini);pf.setUTCDate(pf.getUTCDate()-1);const pi=new Date(pf);pi.setUTCDate(pi.getUTCDate()-(dias-1));
+ return {ini:dkey(ini),fim:dkey(fim),pini:dkey(pi),pfim:dkey(pf),dias}}
+const PER=[['hoje','Hoje'],['ontem','Ontem'],['7','Últimos 7 dias'],['15','Últimos 15 dias'],['30','Últimos 30 dias'],['mes','Este mês'],['mesant','Mês passado'],['tri','Últimos 90 dias']];
+
+/* ---------- agregação ---------- */
+function base(){return ROWS.filter(r=>(ST.testes||r.teste!=='sim')&&(ST.tab==='b2c'||ST.tab==='b2b'?r.funil===ST.tab:true)&&(!ST.plataforma||r.plataforma===ST.plataforma)&&(!ST.lp||r.lp===ST.lp)&&(!ST.origem||r.origem===ST.origem))}
+function soma(rows){const o={};NUM.forEach(k=>o[k]=0);rows.forEach(r=>{if(r.tipo_linha==='etapa')return;NUM.forEach(k=>o[k]+=r[k]||0)});
+ o.cpm=div(o.gasto*1000,o.impressoes);o.ctr=div(o.cliques_link,o.impressoes);o.cpc=div(o.gasto,o.cliques_link);o.cpl=div(o.gasto,o.leads);o.cpq=div(o.gasto,o.qualificados);o.cac=div(o.gasto,o.vendas);
+ /* leads/qualificados/vendas também podem vir das linhas de etapa do CRM (sem mídia) */
+ return o}
+function crm(rows){/* contagem por etapa (linhas tipo etapa) */const m={};rows.filter(r=>r.tipo_linha==='etapa').forEach(r=>{const k=r.etapa;if(!m[k])m[k]={n:0,o:r.ordem_etapa||0};m[k].n+=r.negocios_etapa||0;m[k].o=Math.max(m[k].o,r.ordem_etapa||0)});return m}
+function porDia(rows,J,k){const m={};rows.forEach(r=>{if(r.tipo_linha==='etapa')return;m[r.data]=(m[r.data]||0)+(r[k]||0)});const out=[];const d=new Date(J.ini+'T00:00:00Z'),f=new Date(J.fim+'T00:00:00Z');while(d<=f){out.push(m[dkey(d)]||0);d.setUTCDate(d.getUTCDate()+1)}return out}
+function grupo(rows,campo){const m={};rows.forEach(r=>{const k=r[campo]||'(sem)';(m[k]=m[k]||[]).push(r)});return Object.entries(m).map(([k,v])=>[k,soma(v),v])}
+function delta(a,b,menorMelhor){if(a==null||b==null||!isFinite(a)||!isFinite(b)||b===0)return null;const d=(a-b)/Math.abs(b);return {d,bom:menorMelhor?d<=0:d>=0}}
+
+/* ---------- desenho ---------- */
+function spark(vals,col){const w=320,h=56;if(vals.length<2)vals=[0,...vals,0];const mx=Math.max(...vals),mn=Math.min(...vals);const pts=vals.map((v,i)=>[i*(w/(vals.length-1)),h-6-(v-mn)/(mx-mn||1)*(h-18)]);const d='M'+pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' L');const id='g'+Math.random().toString(36).slice(2,7);
+ return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:calc(100% + ${MOB()?28:44}px);display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w},${h} L0,${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px ${col})"/></svg>`}
+function opt(list,val,todos){return (todos?`<option value="">${todos}</option>`:'')+list.map(o=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return `<option value="${esc(v)}" ${v===val?'selected':''}>${esc(t)}</option>`}).join('')}
+const dlt=(x,inv)=>x?`<span class="dl ${x.bom?'up':'dn'}">${x.d>=0?'▲':'▼'} ${nf0.format(Math.abs(x.d*100))}%</span>`:`<span class="dl nd">sem base</span>`;
+
+function render(){
+ document.body.classList.toggle('mob',MOB());
+ const J=janela(ST.periodo);const all=base();
+ const cur=all.filter(r=>r.data>=J.ini&&r.data<=J.fim),prev=all.filter(r=>r.data>=J.pini&&r.data<=J.pfim);
+ const A=soma(cur),B=soma(prev);const C=crm(cur);
+ const funilNome=ST.tab==='b2b'?'empresas':'pessoa física';
+ const H=[];
+ const perTxt=(PER.find(p=>p[0]===ST.periodo)||[,''])[1];
+ const atual=META.atualizado?`Atualizado ${esc(META.atualizado)}`:'Atualiza de hora em hora';
+ H.push(`<div class="g hdr"><div class="brand"><div class="logo">M</div><div><h1>Resultados MOMAI</h1><div class="sub">Funis, campanhas, CRM e redes sociais em um só lugar</div></div></div><div style="display:flex;gap:14px;align-items:center">${ST.testes?'<span class="chip" style="color:#ffd38a;border-color:rgba(255,211,138,.4)">Com dados de teste</span>':''}<span class="chip hide-m">${perTxt} · vs. período anterior</span><div class="live"><span class="dot"></span><span class="t">${atual}</span></div></div></div>`);
+ const tabs=[['b2c','Pessoa física','heart'],['b2b','Empresas','bld'],['lps','LPs','page'],['criativos','Criativos','play'],['redes','Redes sociais','star']];
+ H.push(`<div class="g nav">${tabs.map(t=>`<button class="pill ${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${sv(t[2])}${t[1]}</button>`).join('')}</div>`);
+ const uniq=k=>[...new Set(ROWS.filter(r=>ST.testes||r.teste!=='sim').map(r=>r[k]).filter(Boolean))].sort();
+ H.push(`<div class="g filters"><label class="f"><small>Período</small><select data-f="periodo">${opt(PER,ST.periodo)}</select></label><label class="f"><small>Plataforma</small><select data-f="plataforma">${opt(uniq('plataforma'),ST.plataforma,'Meta + Google')}</select></label><label class="f"><small>Landing page</small><select data-f="lp">${opt(uniq('lp'),ST.lp,'Todas')}</select></label><label class="f"><small>Origem do lead</small><select data-f="origem">${opt(uniq('origem'),ST.origem,'Todas')}</select></label></div>`);
+
+ if(ST.tab==='redes'){H.push(vazio('Redes sociais','Seguidores, alcance e melhores vídeos do Instagram e do Facebook.','Esta aba se liga sozinha quando o token da Meta for colado no script (aguardando a Lion Forge aprovar o app MOMAI Dashboard).'));fim(H);return}
+
+ const sp=k=>porDia(cur,J,k);
+ const hero=[['Investimento',brl(A.gasto),delta(A.gasto,B.gasto,false),'cash','#ff5a6e',sp('gasto')],
+  ['Leads',int(A.leads),delta(A.leads,B.leads),'user','#f4f6f9',sp('leads')],
+  ['Clientes',int(A.vendas),delta(A.vendas,B.vendas),'star','#f4f6f9',sp('vendas')],
+  ['CAC',brl(A.cac),delta(A.cac,B.cac,true),'tgt','#ff5a6e',(()=>{const g=sp('gasto'),v=sp('vendas');let sg=0,svv=0;return g.map((x,i)=>{sg+=x;svv+=v[i];return svv?sg/svv:0})})()]];
+ H.push(`<div class="hero">${hero.map(k=>`<div class="g k" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 50px rgba(0,0,0,.35),0 0 60px -20px ${k[4]}"><div class="kt"><div class="kl"><div class="ic" style="background:${k[4]}26;box-shadow:inset 0 0 0 1px ${k[4]}55">${sv(k[3],k[4])}</div>${k[0]}</div></div><div class="kv">${k[1]}</div>${dlt(k[2])}<span class="vs">vs. período anterior</span>${spark(k[5],k[4])}</div>`).join('')}</div>`);
+ const mini=[['Impressões',int(A.impressoes),delta(A.impressoes,B.impressoes),'#c9d3e0'],['CPM',brl(A.cpm),delta(A.cpm,B.cpm,true),'#c9d3e0'],['CTR',pct(A.ctr),delta(A.ctr,B.ctr),'#c9d3e0'],['CPC',brl(A.cpc),delta(A.cpc,B.cpc,true),'#c9d3e0'],['Page views',int(A.views_lp),delta(A.views_lp,B.views_lp),'#c9d3e0'],['Custo por lead',brl(A.cpl),delta(A.cpl,B.cpl,true),'#ff5a6e'],['Qualificados',int(A.qualificados),delta(A.qualificados,B.qualificados),'#c9d3e0'],['Custo por qualif.',brl(A.cpq),delta(A.cpq,B.cpq,true),'#ff5a6e']];
+ H.push(`<div class="mini">${mini.map(m=>`<div class="g m"><div class="l"><i style="background:${m[3]}"></i>${m[0]}</div><div class="v">${m[1]}</div><div class="d" style="color:${m[2]?(m[2].bom?'#7ee2b8':'#ff8a9a'):'#8a96a8'}">${m[2]?(Math.round(Math.abs(m[2].d*100))===0?'0%':(m[2].d>=0?'+':'−')+nf0.format(Math.abs(m[2].d*100))+'%'):'—'}</div></div>`).join('')}</div>`);
+
+ if(ST.tab==='lps'){H.push(`<div class="g card"><div class="ct"><div><h3>Resultado por landing page</h3><p>Leads, qualificados, custo por lead e CAC no período</p></div></div>${tabelaLP(cur,99)}</div>`);H.push(cardAlertas(cur,A,C));fim(H);return}
+ if(ST.tab==='criativos'){H.push(`<div class="g card"><div class="ct"><div><h3>Melhores criativos</h3><p>Por anúncio: investimento, leads, CPL, clientes e CAC</p></div></div>${tabelaCriativos(cur)}</div>`);fim(H);return}
+
+ /* funil + rosca */
+ const etapas=Object.entries(C).filter(([k,v])=>v.o>0).sort((a,b)=>a[1].o-b[1].o);
+ const perd=Object.entries(C).filter(([k,v])=>v.o<=0).reduce((s,[k,v])=>s+v.n,0);
+ const cores=['#E5384F','#ea5167','#ef6b7f','#f48a9a','#f7aab6','#f4f6f9','#f4f6f9'];
+ const topo=etapas.length?Math.max(...etapas.map(e=>e[1].n)):0;
+ const fun=etapas.length?etapas.map(([n,v],i)=>{const c=i===etapas.length-1?'#f4f6f9':cores[Math.min(i,4)];const ant=i?etapas[i-1][1].n:0;return `<div class="fr"><div class="n">${esc(n)}</div><div><div class="bar" style="width:${Math.max(18,topo?v.n/topo*100:18)}%;background:linear-gradient(90deg,${c},${c}aa)"><span style="color:${i===etapas.length-1?'#14161A':'#fff'}">${nf0.format(v.n)}</span></div></div><div class="c">${i?`<b>${ant?nf0.format(v.n/ant*100)+'%':'—'}</b>da etapa`:'<b>100%</b>entrada'}</div></div>`}).join(''):`<div class="empty">Nenhum negócio do CRM neste período e filtro.</div>`;
+ const convTot=etapas.length>1&&etapas[0][1].n?etapas[etapas.length-1][1].n/etapas[0][1].n:null;
+ const orig=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'origem').map(([k,s])=>[k,s.leads]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ const totL=orig.reduce((s,x)=>s+x[1],0);const pal=['#E5384F','#f4f6f9','#ff9aa8','#8a96a8','#c9d3e0','#b84a5c'];
+ const R=70,Cc=2*Math.PI*R;let off=0,arcs='';
+ if(totL)orig.forEach((d,i)=>{const L=d[1]/totL*Cc;arcs+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${pal[i%6]}" stroke-width="26" stroke-dasharray="${Math.max(L-3,1)} ${Cc}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)" style="filter:drop-shadow(0 0 8px ${pal[i%6]}88)"/>`;off+=L});
+ else arcs=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="26"/>`;
+ const donut=`<div style="display:flex;align-items:center;gap:22px;${MOB()?'flex-direction:column':''}"><svg viewBox="0 0 200 200" width="${MOB()?190:200}">${arcs}<text x="100" y="96" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">${nf0.format(totL)}</text><text x="100" y="118" text-anchor="middle" fill="#9fb0c6" font-size="12">leads</text></svg><div style="display:flex;flex-direction:column;gap:12px;flex:1;width:100%">${totL?orig.slice(0,6).map((d,i)=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${pal[i%6]};margin-right:8px"></i>${esc(nomeOrigem(d[0]))}</span><span>${nf0.format(d[1]/totL*100)}%</span></div>`).join(''):'<div class="empty">Sem leads no período.</div>'}</div></div>`;
+ H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Funil ${funilNome}</h3><p>Quantos avançam em cada etapa do CRM e a conversão entre elas</p></div><span class="chip hide-m">Conversão total ${convTot==null?'—':pct(convTot)}${perd?` · ${nf0.format(perd)} perdidos`:''}</span></div><div class="fun">${fun}</div></div><div class="g card"><div class="ct"><div><h3>De onde vêm os leads</h3><p>Participação de cada origem</p></div></div>${donut}</div></div>`);
+
+ /* área + melhor canal */
+ const L1=sp('leads'),L2=sp('vendas');const W=MOB()?360:820,HH=MOB()?170:230;const mx=Math.max(4,...L1,...L2.map(x=>x*4));
+ const pth=v=>v.map((y,i)=>`${i?'L':'M'}${(i/Math.max(1,v.length-1)*W).toFixed(1)},${(HH-8-y/mx*(HH-24)).toFixed(1)}`).join(' ');
+ let grid='';for(let i=0;i<5;i++){const y=8+i*(HH-24)/4;grid+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/>`}
+ const area=`<svg viewBox="0 0 ${W} ${HH}" width="100%" height="${HH}" preserveAspectRatio="none"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a6e" stop-opacity="0"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f9" stop-opacity=".55"/><stop offset="1" stop-color="#f4f6f9" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${pth(L1)} L${W},${HH} L0,${HH}Z" fill="url(#a1)"/><path d="${pth(L1)}" fill="none" stroke="#ff5a6e" stroke-width="3" style="filter:drop-shadow(0 0 6px #ff5a6e)"/><path d="${pth(L2.map(x=>x*4))} L${W},${HH} L0,${HH}Z" fill="url(#a2)"/><path d="${pth(L2.map(x=>x*4))}" fill="none" stroke="#f4f6f9" stroke-width="3" style="filter:drop-shadow(0 0 6px #f4f6f9)"/></svg><div class="axis"><span>${fmtD(J.ini)}</span><span>${fmtD(J.fim)}</span></div>`;
+ const can=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'plataforma').map(([k,s])=>({k,cac:s.cac,leads:s.leads,gasto:s.gasto,vendas:s.vendas,cpl:s.cpl})).filter(c=>c.leads||c.gasto||c.vendas).sort((a,b)=>(a.cac??1e12)-(b.cac??1e12));
+ const corC=k=>/meta/i.test(k)?'#E5384F':/google/i.test(k)?'#f4f6f9':'#8a96a8';const maxC=Math.max(1,...can.map(c=>c.cac||0));
+ const rk=can.length?can.slice(0,4).map(c=>`<div class="r"><span>${esc(c.k)}</span><div class="t"><div style="width:${c.cac?Math.max(8,c.cac/maxC*100):4}%;background:linear-gradient(90deg,${corC(c.k)},${corC(c.k)}88);box-shadow:0 0 12px ${corC(c.k)}"></div></div><span style="text-align:right">${c.cac==null?(c.vendas?'R$ 0':'sem venda'):brl(c.cac)}</span></div>`).join(''):'<div class="empty">Sem investimento nem leads no período.</div>';
+ const pago=can.filter(c=>c.cac!=null&&c.gasto>0);const best=pago[0];
+ const dest=best?`<b style="color:#7ee2b8">Destaque:</b> ${esc(best.k)} traz ${totL?nf0.format(best.leads/totL*100):0}% dos leads com o menor CAC pago (${brl(best.cac)}).`:`<b style="color:#ffd38a">Aguardando:</b> o destaque aparece quando houver investimento e venda no período.`;
+ const cards3=can.slice(0,3).map(c=>`<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)"><div style="font-size:11.5px;color:#9fb0c6;font-weight:600">${esc(c.k)}</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:${corC(c.k)==='#E5384F'?'#ff8a9a':corC(c.k)}">${nf0.format(c.leads)} leads</div></div>`).join('');
+ H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Leads e clientes por dia</h3><p>${perTxt}</p></div><div class="leg"><span><i style="background:#ff5a6e"></i>Leads</span><span><i style="background:#f4f6f9"></i>Clientes</span></div></div>${area}</div><div class="g card"><div class="ct"><div><h3>Melhor canal</h3><p>CAC por canal (quanto menor, melhor)</p></div></div><div class="rk">${rk}</div><div style="margin-top:22px;padding:14px;border-radius:16px;background:rgba(244,246,249,.1);border:1px solid rgba(244,246,249,.3);font-size:13px;line-height:1.45">${dest}</div>${cards3?`<div style="display:grid;grid-template-columns:repeat(${Math.min(3,can.length)},1fr);gap:10px;margin-top:16px">${cards3}</div>`:''}</div></div>`);
+ H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Resultado por landing page</h3><p>Leads, qualificados, custo por lead e CAC</p></div></div>${tabelaLP(cur,5)}</div>${cardAlertas(cur,A,C,etapas)}</div>`);
+ fim(H);
+}
+function fmtD(s){const [y,m,d]=s.split('-');return d+'/'+m}
+function nomeOrigem(o){return {LP:'LP + WhatsApp',meta_form:'Formulário Meta',historico_teste:'Histórico (teste)'}[o]||o}
+function tabelaLP(cur,n){const g=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'lp').map(([k,s])=>({k,...s})).filter(x=>x.leads||x.gasto||x.qualificados||x.vendas);
+ if(!g.length)return '<div class="empty">Nenhuma landing page com leads ou investimento no período.</div>';
+ const cacs=g.map(x=>x.cac).filter(v=>v!=null);const med=cacs.length?cacs.reduce((a,b)=>a+b,0)/cacs.length:null;
+ g.sort((a,b)=>b.leads-a.leads);
+ const tag=x=>{if(x.cac==null||med==null)return ['#8a96a8','sem venda'];const r=x.cac/med;return r<=.9?['#7ee2b8','ótima']:r<=1.2?['#f4c28a','boa']:['#ff5a6e','atenção']};
+ return `<table><tr><th>Landing page</th><th>Leads</th><th class="hide-m">Qualif.</th><th>CPL</th><th>CAC</th><th class="hide-m"></th></tr>${g.slice(0,n).map(t=>{const tg=tag(t);return `<tr><td title="${esc(t.k)}">${esc(MOB()?t.k.slice(0,14):t.k)}</td><td>${nf0.format(t.leads)}</td><td class="hide-m">${nf0.format(t.qualificados)}</td><td>${brl(t.cpl)}</td><td>${brl(t.cac)}</td><td class="hide-m"><span class="tag" style="color:${tg[0]};background:${tg[0]}22">${tg[1]}</span></td></tr>`}).join('')}</table>`}
+function tabelaCriativos(cur){const rows=cur.filter(r=>r.tipo_linha!=='etapa'&&r.anuncio_id);const g=grupo(rows,'anuncio_id').map(([k,s,v])=>({k,nome:(v.find(x=>x.anuncio)||{}).anuncio||k,...s})).filter(x=>x.gasto||x.leads).sort((a,b)=>(a.cpl??1e12)-(b.cpl??1e12));
+ if(!g.length)return '<div class="empty">Os criativos aparecem aqui quando os anúncios tiverem investimento no período (Meta liga com o token; Google já está conectado).</div>';
+ return `<table><tr><th>Anúncio</th><th>Invest.</th><th>Leads</th><th>CPL</th><th class="hide-m">Clientes</th><th class="hide-m">CAC</th></tr>${g.slice(0,20).map(t=>`<tr><td title="${esc(t.nome)}">${esc((MOB()?t.nome.slice(0,16):t.nome.slice(0,42)))}</td><td>${brl(t.gasto)}</td><td>${nf0.format(t.leads)}</td><td>${brl(t.cpl)}</td><td class="hide-m">${nf0.format(t.vendas)}</td><td class="hide-m">${brl(t.cac)}</td></tr>`).join('')}</table>`}
+function cardAlertas(cur,A,C,etapas){const AL=[];
+ const g=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'lp').map(([k,s])=>({k,...s})).filter(x=>x.cac!=null);
+ if(g.length>1){const med=g.reduce((s,x)=>s+x.cac,0)/g.length;const pior=g.sort((a,b)=>b.cac-a.cac)[0];if(pior.cac>med*1.2)AL.push(['#E5384F',`${pior.k} com CAC ${nf0.format((pior.cac/med-1)*100)}% acima da média`,'Revisar o criativo e a primeira dobra da página.'])}
+ if(etapas&&etapas.length>1){let pior=null;for(let i=1;i<etapas.length;i++){const a=etapas[i-1][1].n,b=etapas[i][1].n;if(a){const c=b/a;if(!pior||c<pior.c)pior={c,de:etapas[i-1][0],para:etapas[i][0]}}}if(pior&&pior.c<.7)AL.push(['#f4c28a',`${pior.de} → ${pior.para}: só ${nf0.format(pior.c*100)}% avançam`,'É a etapa que mais perde gente. Conferir atendimento e lembretes do CRM.'])}
+ const o=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'origem').map(([k,s])=>({k,...s})).filter(x=>x.cpl!=null&&x.leads>=3).sort((a,b)=>a.cpl-b.cpl);if(o.length)AL.push(['#7ee2b8',`${nomeOrigem(o[0].k)} com o melhor CPL (${brl(o[0].cpl)})`,'Vale aumentar a verba nesse conjunto.']);
+ if(!AL.length)AL.push(['#8a96a8','Ainda sem dados reais suficientes','Os alertas aparecem sozinhos quando houver investimento, leads e vendas no período.']);
+ return `<div class="g card"><div class="ct"><div><h3>Pontos de atenção</h3><p>Gerados automaticamente a cada atualização</p></div></div><div class="al">${AL.slice(0,3).map(a=>`<div class="a"><div class="b" style="background:${a[0]};box-shadow:0 0 10px ${a[0]}"></div><div><h4>${esc(a[1])}</h4><p>${esc(a[2])}</p></div></div>`).join('')}</div></div>`}
+function vazio(t,s,m){return `<div class="g card"><div class="ct"><div><h3>${t}</h3><p>${s}</p></div></div><div class="empty">${m}</div></div>`}
+function fim(H){H.push(`<div class="foot"><span>Fontes: Meta Ads · Google Ads · GA4 · Clarity · PostHog · Clint CRM · Stripe</span><span class="hide-m">MOMAI · Painel de resultados</span></div>`);
+ document.getElementById('app').innerHTML=H.join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'})});
+ document.querySelectorAll('select[data-f]').forEach(s=>s.onchange=()=>{ST[s.dataset.f]=s.value;render()})}
+function carregar(d){META=d.meta||{};const h=d.h;ROWS=d.rows.map(r=>{const o={};h.forEach((k,i)=>o[k]=NUM.includes(k)?(+String(r[i]).replace(',','.')||0):String(r[i]==null?'':r[i]));return o});render()}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.body.classList.contains('mob')!==MOB())render()},150)});
+const API='https://script.google.com/macros/s/AKfycbxgPZrwobZ3Z0uHQUDuAhC2wbNscc9k3TwtMKjeQGKbSKyj6kS3nKAxJqjJAenkGmIgtQ/exec',CLIENT_ID='585017529597-s0oue5mhqfb94j90o9ndc2ao4h0cceu3.apps.googleusercontent.com';let TOKEN=sessionStorage.getItem('pt')||null,TIMER=null;
+function telaLogin(msg){document.getElementById('app').innerHTML=`<div class="g card" style="max-width:440px;margin:12vh auto 0;text-align:center;padding:34px 26px"><div class="logo" style="margin:0 auto 16px">M</div><h1 style="font-size:24px">Resultados MOMAI</h1><div class="sub" style="margin:8px 0 22px">Acesso restrito à equipe MOMAI. Entre com o seu Gmail autorizado.</div><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>${msg?`<div class="empty" style="margin-top:18px">${esc(msg)}</div>`:''}</div>`;if(window.google&&google.accounts)google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'signin_with',locale:'pt-BR'})}
+function iniciar(){clearTimeout(TIMER);if(!TOKEN){telaLogin();return}
+fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:TOKEN})}).then(r=>r.json()).then(d=>{
+if(d.erro){TOKEN=null;sessionStorage.removeItem('pt');if(d.erro==='expirado'&&window.google&&google.accounts){google.accounts.id.prompt();telaLogin()}else telaLogin(d.erro==='negado'?'Este e-mail não tem acesso ao painel. Fale com o Alê.':'Não consegui confirmar o acesso. Tente entrar de novo.');return}
+carregar(d);TIMER=setTimeout(iniciar,60*60*1000)}).catch(e=>telaLogin('Sem conexão com os dados agora. Tente de novo em instantes.'))}
+function gisPronto(){google.accounts.id.initialize({client_id:CLIENT_ID,auto_select:true,cancel_on_tap_outside:false,callback:r=>{TOKEN=r.credential;sessionStorage.setItem('pt',TOKEN);iniciar()}});if(!TOKEN){telaLogin();google.accounts.id.prompt()}}
+iniciar();
+</script></body></html>
