@@ -55,7 +55,8 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
 .ct h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .ct p{font-size:12.5px;color:var(--mut);margin-top:3px}
 .fun{display:flex;flex-direction:column;gap:9px}
-.fr{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:12px}
+.fr{display:grid;grid-template-columns:130px 1fr 120px;align-items:center;gap:12px}
+.fr .cv{font-size:11px;color:var(--mut);margin-top:3px}
 .fr .n{font-size:13.5px;color:#dbe4ef;font-weight:600}
 .bar{height:34px;border-radius:11px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .bar span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800;font-size:14px}
@@ -100,7 +101,7 @@ body.mob .m{padding:10px 10px}
 body.mob .m .v{font-size:20px}
 body.mob .m .l{font-size:11.5px}
 body.mob .row{grid-template-columns:1fr!important}
-body.mob .fr{grid-template-columns:100px 1fr 52px;gap:8px}
+body.mob .fr{grid-template-columns:82px 1fr 92px;gap:8px}
 body.mob .fr .n{font-size:12px}
 body.mob .card{padding:18px 16px}
 body.mob .hide-m{display:none}
@@ -175,12 +176,19 @@ const PER=[['hoje','Hoje'],['ontem','Ontem'],['7','Últimos 7 dias'],['15','Últ
 
 /* ---------- agregação ---------- */
 function base(){return ROWS.filter(r=>(ST.testes||r.teste!=='sim')&&(ST.tab==='b2c'||ST.tab==='b2b'?r.funil===ST.tab:true)&&(!ST.plataforma||r.plataforma===ST.plataforma)&&(!ST.lp||r.lp===ST.lp)&&(!ST.origem||r.origem===ST.origem))}
-function soma(rows){const o={};NUM.forEach(k=>o[k]=0);rows.forEach(r=>{if(r.tipo_linha==='etapa')return;NUM.forEach(k=>o[k]+=r[k]||0)});
+function soma(rows){const o={};NUM.forEach(k=>o[k]=0);rows.forEach(r=>{if(r.tipo_linha==='etapa'){o.qualificados+=r.qualificados||0;return}NUM.forEach(k=>o[k]+=r[k]||0)});
  o.cpm=div(o.gasto*1000,o.impressoes);o.ctr=div(o.cliques_link,o.impressoes);o.cpc=div(o.gasto,o.cliques_link);o.cpl=div(o.gasto,o.leads);o.cpq=div(o.gasto,o.qualificados);o.cac=div(o.gasto,o.vendas);o.visitas=o.visitas_site||o.views_lp;
  /* leads/qualificados/vendas também podem vir das linhas de etapa do CRM (sem mídia) */
  return o}
 function crm(rows){/* contagem por etapa (linhas tipo etapa) */const m={};rows.filter(r=>r.tipo_linha==='etapa').forEach(r=>{const k=r.etapa;if(!m[k])m[k]={n:0,o:r.ordem_etapa||0};m[k].n+=r.negocios_etapa||0;m[k].o=Math.max(m[k].o,r.ordem_etapa||0)});return m}
 function porDia(rows,J,k){const m={};rows.forEach(r=>{if(r.tipo_linha==='etapa')return;m[r.data]=(m[r.data]||0)+(r[k]||0)});const out=[];const d=new Date(J.ini+'T00:00:00Z'),f=new Date(J.fim+'T00:00:00Z');while(d<=f){out.push(m[dkey(d)]||0);d.setUTCDate(d.getUTCDate()+1)}return out}
+function estagios(cur,A){const et=cur.filter(r=>r.tipo_linha==='etapa');const cnt=re=>et.filter(r=>re.test(r.etapa||'')).reduce((s,r)=>s+(r.negocios_etapa||1),0);
+ const leads=Math.max(A.leads||0,cnt(/^(novo lead|lead empresa|triagem|lead)/i));
+ const qual=Math.max(et.reduce((s,r)=>s+(r.qualificados||0),0),0);
+ if(ST.tab==='b2b'){const mql=cnt(/mql|qualificado/i),sal=cnt(/\bsal\b/i),sql=cnt(/\bsql\b|proposta/i),neg=cnt(/negocia/i),gan=Math.max(A.vendas||0,cnt(/ganho|fechad/i));
+  return [['Leads',Math.max(leads,mql),'por lead'],['MQL',mql,'por MQL'],['SAL',sal,'por SAL'],['SQL',sql,'por SQL'],['Negociação',neg,'por negociação'],['Clientes',gan,'CAC']]}
+ const tes=Math.max(A.testes||0,cnt(/freemium|teste/i)),cli=Math.max(A.vendas||0,cnt(/assinou/i));
+ return [['Leads',leads,'por lead'],['Qualificados',Math.max(qual,cnt(/oferta/i)),'por qualificado'],['Teste grátis',tes,'por teste'],['Clientes',cli,'CAC']]}
 function grupo(rows,campo){const m={};rows.forEach(r=>{const k=r[campo]||'(sem)';(m[k]=m[k]||[]).push(r)});return Object.entries(m).map(([k,v])=>[k,soma(v),v])}
 function delta(a,b,menorMelhor){if(a==null||b==null||!isFinite(a)||!isFinite(b)||b===0)return null;const d=(a-b)/Math.abs(b);return {d,bom:menorMelhor?d<=0:d>=0}}
 
@@ -214,7 +222,7 @@ function render(){
   ['Clientes',int(A.vendas),delta(A.vendas,B.vendas),'star',CC,sp('vendas')],
   ['CAC',brl(A.cac),delta(A.cac,B.cac,true),'tgt',CA,(()=>{const g=sp('gasto'),v=sp('vendas');let sg=0,svv=0;return g.map((x,i)=>{sg+=x;svv+=v[i];return svv?sg/svv:0})})()]];
  H.push(`<div class="hero">${hero.map(k=>`<div class="g k" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 50px rgba(0,0,0,.35),0 0 60px -20px ${k[4]}"><div class="kt"><div class="kl"><div class="ic" style="background:${k[4]}26;box-shadow:inset 0 0 0 1px ${k[4]}55">${sv(k[3],k[4])}</div>${k[0]}</div></div><div class="kv">${k[1]}</div>${dlt(k[2])}<span class="vs">vs. período anterior</span>${spark(k[5],k[4])}</div>`).join('')}</div>`);
- const mini=[['Impressões',int(A.impressoes),delta(A.impressoes,B.impressoes),'#c9d3e0'],['CPM',brl(A.cpm),delta(A.cpm,B.cpm,true),'#c9d3e0'],['CTR',pct(A.ctr),delta(A.ctr,B.ctr),'#c9d3e0'],['CPC',brl(A.cpc),delta(A.cpc,B.cpc,true),'#c9d3e0'],['Visitas nas LPs',int(A.visitas),delta(A.visitas,B.visitas),'#c9d3e0'],['Checkout iniciado',int(A.checkouts),delta(A.checkouts,B.checkouts),'#c9d3e0'],['Custo por lead',brl(A.cpl),delta(A.cpl,B.cpl,true),'#ff5a6e'],['Qualificados',int(A.qualificados),delta(A.qualificados,B.qualificados),'#c9d3e0'],['Custo por qualif.',brl(A.cpq),delta(A.cpq,B.cpq,true),'#ff5a6e'],['Receita',brl(A.receita),delta(A.receita,B.receita),'#c9d3e0']];
+ const mini=[['Impressões',int(A.impressoes),delta(A.impressoes,B.impressoes),'#c9d3e0'],['CPM',brl(A.cpm),delta(A.cpm,B.cpm,true),'#c9d3e0'],['CTR',pct(A.ctr),delta(A.ctr,B.ctr),'#c9d3e0'],['CPC',brl(A.cpc),delta(A.cpc,B.cpc,true),'#c9d3e0'],['Visitas nas LPs',int(A.visitas),delta(A.visitas,B.visitas),'#c9d3e0'],['Checkout iniciado',int(A.checkouts),delta(A.checkouts,B.checkouts),'#c9d3e0'],['Custo por lead',brl(A.cpl),delta(A.cpl,B.cpl,true),'#ff5a6e'],[ST.tab==='b2b'?'MQL':'Qualificados',int(A.qualificados),delta(A.qualificados,B.qualificados),'#c9d3e0'],[ST.tab==='b2b'?'Custo por MQL':'Custo por qualif.',brl(A.cpq),delta(A.cpq,B.cpq,true),'#ff5a6e'],['Receita',brl(A.receita),delta(A.receita,B.receita),'#c9d3e0']];
  if(M){const mc=['#5b8cff','#b78cff','#3fd0c9','#3fd0c9','#5b8cff','#ffb547','#ff5a6e','#b78cff','#ffb547','#3fd0c9'];mini.forEach((m,x)=>m[3]=mc[x])}
  H.push(`<div class="mini">${mini.map(m=>`<div class="g m"><div class="l"><i style="background:${m[3]}"></i>${m[0]}</div><div class="v">${m[1]}</div><div class="d" style="color:${m[2]?(m[2].bom?'#7ee2b8':'#ff8a9a'):'#8a96a8'}">${m[2]?(Math.round(Math.abs(m[2].d*100))===0?'0%':(m[2].d>=0?'+':'−')+nf0.format(Math.abs(m[2].d*100))+'%'):'—'}</div></div>`).join('')}</div>`);
 
@@ -226,15 +234,16 @@ function render(){
  const perd=Object.entries(C).filter(([k,v])=>v.o<=0).reduce((s,[k,v])=>s+v.n,0);
  const cores=MOB()?['#ff5a6e','#ff6f7f','#ff8a72','#ffb547','#ffc46b']:['#E5384F','#ea5167','#ef6b7f','#f48a9a','#f7aab6','#f4f6f9','#f4f6f9'];const fimC=MOB()?'#3fd0c9':'#f4f6f9';
  const topo=etapas.length?Math.max(...etapas.map(e=>e[1].n)):0;
- const fun=etapas.length?etapas.map(([n,v],i)=>{const c=i===etapas.length-1?fimC:cores[Math.min(i,4)];const ant=i?etapas[i-1][1].n:0;return `<div class="fr"><div class="n">${esc(n)}</div><div><div class="bar" style="width:${Math.max(18,topo?v.n/topo*100:18)}%;background:linear-gradient(90deg,${c},${c}aa)"><span style="color:${i===etapas.length-1&&!MOB()?'#14161A':'#fff'}">${nf0.format(v.n)}</span></div></div><div class="c">${i?`<b>${ant?nf0.format(v.n/ant*100)+'%':'—'}</b>da etapa`:'<b>100%</b>entrada'}</div></div>`}).join(''):`<div class="empty">Nenhum negócio do CRM neste período e filtro.</div>`;
- const convTot=etapas.length>1&&etapas[0][1].n?etapas[etapas.length-1][1].n/etapas[0][1].n:null;
+ const ES=estagios(cur,A);const topo2=Math.max(1,...ES.map(e=>e[1]));
+ const fun=ES.map(([n,v,cl],i)=>{const c=i===ES.length-1?fimC:cores[Math.min(i,4)];const ant=i?ES[i-1][1]:0;const cu=v&&A.gasto?A.gasto/v:null;return `<div class="fr"><div class="n">${esc(n)}</div><div><div class="bar" style="width:${Math.max(14,v/topo2*100)}%;background:linear-gradient(90deg,${c},${c}aa)"><span style="color:${i===ES.length-1&&!MOB()?'#14161A':'#fff'}">${nf0.format(v)}</span></div><div class="cv">${i?(ant?nf0.format(v/ant*100)+'% da etapa anterior':'—'):'entrada do funil'}</div></div><div class="c"><b>${brl(cu)}</b>${cl}</div></div>`}).join('');
+ const convTot=ES.length>1&&ES[0][1]?ES[ES.length-1][1]/ES[0][1]:null;
  const orig=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'origem').map(([k,s])=>[k,s.leads]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
  const totL=orig.reduce((s,x)=>s+x[1],0);const pal=MOB()?['#ff5a6e','#3fd0c9','#5b8cff','#b78cff','#ffb547','#8a96a8']:['#E5384F','#f4f6f9','#ff9aa8','#8a96a8','#c9d3e0','#b84a5c'];
  const R=70,Cc=2*Math.PI*R;let off=0,arcs='';
  if(totL)orig.forEach((d,i)=>{const L=d[1]/totL*Cc;arcs+=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${pal[i%6]}" stroke-width="26" stroke-dasharray="${Math.max(L-3,1)} ${Cc}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)" style="filter:drop-shadow(0 0 8px ${pal[i%6]}88)"/>`;off+=L});
  else arcs=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="26"/>`;
  const donut=`<div style="display:flex;align-items:center;gap:22px;${MOB()?'flex-direction:column':''}"><svg viewBox="0 0 200 200" width="${MOB()?190:200}">${arcs}<text x="100" y="96" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">${nf0.format(totL)}</text><text x="100" y="118" text-anchor="middle" fill="#9fb0c6" font-size="12">leads</text></svg><div style="display:flex;flex-direction:column;gap:12px;flex:1;width:100%">${totL?orig.slice(0,6).map((d,i)=>`<div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${pal[i%6]};margin-right:8px"></i>${esc(nomeOrigem(d[0]))}</span><span>${nf0.format(d[1]/totL*100)}%</span></div>`).join(''):'<div class="empty">Sem leads no período.</div>'}</div></div>`;
- H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Funil ${funilNome}</h3><p>Quantos avançam em cada etapa do CRM e a conversão entre elas</p></div><span class="chip hide-m">Conversão total ${convTot==null?'—':pct(convTot)}${perd?` · ${nf0.format(perd)} perdidos`:''}</span></div><div class="fun">${fun}</div></div><div class="g card"><div class="ct"><div><h3>De onde vêm os leads</h3><p>Participação de cada origem</p></div></div>${donut}</div></div>`);
+ H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Funil ${funilNome}</h3><p>Quantos chegam em cada etapa e o custo por etapa (investimento ÷ quantidade)</p></div><span class="chip hide-m">Lead → cliente ${convTot==null?'—':pct(convTot)}${perd?` · ${nf0.format(perd)} perdidos`:''}</span></div><div class="fun">${fun}</div></div><div class="g card"><div class="ct"><div><h3>De onde vêm os leads</h3><p>Participação de cada origem</p></div></div>${donut}</div></div>`);
 
  /* área + melhor canal */
  const L1=sp('leads'),L2=sp('vendas');const W=MOB()?360:820,HH=MOB()?170:230;const mx=Math.max(4,...L1,...L2.map(x=>x*4));
