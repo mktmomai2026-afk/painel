@@ -333,3 +333,4 @@ carregar(d);TIMER=setTimeout(iniciar,60*60*1000)}).catch(e=>telaLogin('Sem conex
 function gisPronto(){google.accounts.id.initialize({client_id:CLIENT_ID,auto_select:true,cancel_on_tap_outside:false,callback:r=>{TOKEN=r.credential;sessionStorage.setItem('pt',TOKEN);iniciar()}});if(!TOKEN){telaLogin();google.accounts.id.prompt()}}
 iniciar();
 </script></body></html>
+<!-- build 2026-12-18 1856 -->
