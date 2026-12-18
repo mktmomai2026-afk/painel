@@ -64,6 +64,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
 .fr .c b{color:#fff;font-size:13px;display:block}
 .leg{display:flex;gap:16px;font-size:12.5px;color:#cfd9e6}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table.vtab th,table.vtab td{text-align:left!important}
 table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13.5px}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);text-align:right;font-weight:700;padding:0 10px}
 th:first-child,td:first-child{text-align:left}
@@ -149,7 +150,7 @@ const S={
 const sv=(k,c)=>`<svg viewBox="0 0 24 24" style="color:${c||'currentColor'}">${S[k]}</svg>`;
 const NUM=['gasto','impressoes','alcance','cliques','cliques_link','video_3s','thruplay','views_lp','leads','qualificados','testes','vendas','receita','negocios_etapa','ordem_etapa','visitas_site','checkouts','whatsapp_cliques','leads_site'];
 const ST={tab:'b2c',periodo:'30',plataforma:'',lp:'',origem:'',testes:new URLSearchParams(location.search).get('teste')==='1'};
-let ROWS=[],META={};
+let ROWS=[],META={},VENDAS=[];
 const MOB=()=>window.innerWidth<760;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -208,12 +209,13 @@ function render(){
  const perTxt=(PER.find(p=>p[0]===ST.periodo)||[,''])[1];
  const atual=META.atualizado?`Atualizado ${esc(META.atualizado)}`:'Atualiza de hora em hora';
  H.push(`<div class="g hdr"><div class="brand"><div class="logo">M</div><div><h1>Resultados${MOB()?"<br>":" "}MOMAI</h1><div class="sub">Funis, campanhas, CRM e redes sociais em um só lugar</div></div></div><div style="display:flex;gap:14px;align-items:center">${ST.testes?'<span class="chip" style="color:#ffd38a;border-color:rgba(255,211,138,.4)">Com dados de teste</span>':''}<span class="chip hide-m">${perTxt} · vs. período anterior</span>${MOB()?`<span class="chip">${esc(META.atualizado?("Atualizado "+META.atualizado):"De hora em hora")}</span>`:""}<div class="live"><span class="dot"></span><span class="t">${atual}</span></div></div></div>`);
- const tabs=[['b2c','Pessoa física','heart'],['b2b','Empresas','bld'],['lps','LPs','page'],['criativos','Criativos','play'],['redes','Redes sociais','star']];
+ const tabs=[['b2c','Pessoa física','heart'],['b2b','Empresas','bld'],['vendas','Vendas','cash'],['lps','LPs','page'],['criativos','Criativos','play'],['redes','Redes sociais','star']];
  H.push(`<div class="g nav">${tabs.map(t=>`<button class="pill ${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${sv(t[2])}${t[1]}</button>`).join('')}</div>`);
  const FIX={plataforma:['Meta','Google','WhatsApp direto','Vendedor','Outros','Sem origem'],lp:['/','/teste-gratis-7-dias-v1','/planos-v1','/quiz-teste-gratis-v1','/quiz-planos-v1','/demo-v1','/empresas-v1','/links'].filter(l=>!NAO_LP.test(l)),origem:['LP','Form nativo Meta','WhatsApp','Vendedor','Sem origem']};
  const uniq=k=>[...new Set([...(FIX[k]||[]),...ROWS.filter(r=>ST.testes||r.teste!=='sim').map(r=>r[k]).filter(v=>v&&v!=='(sem lp)')])];
  H.push(`<div class="g filters"><label class="f"><small>Período</small><select data-f="periodo">${opt(PER,ST.periodo)}</select></label><label class="f"><small>Plataforma</small><select data-f="plataforma">${opt(uniq('plataforma'),ST.plataforma,'Meta + Google')}</select></label><label class="f"><small>Landing page</small><select data-f="lp">${opt(uniq('lp').map(l=>[l,l==='/'?'Home (/)':l==='/links'?'Links das redes (/links)':l]),ST.lp,'Todas')}</select></label><label class="f"><small>Origem do lead</small><select data-f="origem">${opt(uniq('origem').map(o=>[o,nomeOrigem(o)]),ST.origem,'Todas')}</select></label></div>`);
 
+ if(ST.tab==='vendas'){H.push(cardVendas(J,99,true));fim(H);return}
  if(ST.tab==='redes'){H.push(vazio('Redes sociais','Seguidores, alcance e melhores vídeos do Instagram e do Facebook.','Esta aba se liga sozinha quando o token da Meta for colado no script (aguardando a Lion Forge aprovar o app MOMAI Dashboard).'));fim(H);return}
 
  const sp=k=>porDia(cur,J,k);const M=MOB();const CL=M?'#3fd0c9':'#f4f6f9',CC=M?'#5b8cff':'#f4f6f9',CA=M?'#ffb547':'#ff5a6e';
@@ -258,8 +260,36 @@ function render(){
  const cards3=can.slice(0,3).map(c=>`<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)"><div style="font-size:11.5px;color:#9fb0c6;font-weight:600">${esc(c.k)}</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:${corC(c.k)==='#E5384F'?'#ff8a9a':corC(c.k)}">${nf0.format(c.leads)} leads</div></div>`).join('');
  H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Leads e clientes por dia</h3><p>${perTxt}</p></div><div class="leg"><span><i style="background:#ff5a6e"></i>Leads</span><span><i style="background:${MOB()?"#3fd0c9":"#f4f6f9"}"></i>Clientes</span></div></div>${area}</div><div class="g card"><div class="ct"><div><h3>Melhor canal</h3><p>CAC por canal (quanto menor, melhor)</p></div></div><div class="rk">${rk}</div><div style="margin-top:22px;padding:14px;border-radius:16px;background:rgba(244,246,249,.1);border:1px solid rgba(244,246,249,.3);font-size:13px;line-height:1.45">${dest}</div>${cards3?`<div style="display:grid;grid-template-columns:repeat(${Math.min(3,can.length)},1fr);gap:10px;margin-top:16px">${cards3}</div>`:''}</div></div>`);
  H.push(`<div class="row" style="grid-template-columns:1.55fr 1fr"><div class="g card"><div class="ct"><div><h3>Resultado por landing page</h3><p>Leads, qualificados, custo por lead e CAC</p></div></div>${tabelaLP(cur,5)}</div>${cardAlertas(cur,A,C,etapas)}</div>`);
+ H.push(cardVendas(J,5,false));
  fim(H);
 }
+/* ---------- vendas (pedido Alê 18/12): canal, valor, plano e cliente; testes aparecem com selo ---------- */
+const ehTesteV=v=>!!String(v.teste||'').trim()&&String(v.teste).toLowerCase()!=='nao';
+const FP=x=>({cartao:'Cartão',pix:'Pix',boleto:'Boleto'}[x]||x||'');
+const PLANO_NOME={medicina:'Essencial',completo:'Vitalidade',consulta_avulsa:'Consulta avulsa'};
+function canalVenda(v){const c=String(v.canal||'').toLowerCase();const nome={meta:'Meta',google:'Google',tiktok:'TikTok',whatsapp_direto:'WhatsApp direto',vendedor:'Vendedor',direto:'Direto (sem UTM)'}[c]||(v.utm_source||v.canal||'Sem origem');
+ const det=[v.utm_source&&('fonte '+v.utm_source),v.utm_campaign&&('campanha '+v.utm_campaign),v.anuncio_id&&('anúncio '+v.anuncio_id)].filter(Boolean).join(' · ');return [nome,det]}
+function fmtTel(t){t=String(t||'').replace(/\D/g,'');if(t.startsWith('55')&&t.length>=12)t=t.slice(2);return t.length===11?`(${t.slice(0,2)}) ${t.slice(2,7)}-${t.slice(7)}`:t.length===10?`(${t.slice(0,2)}) ${t.slice(2,6)}-${t.slice(6)}`:t}
+function valorV(v){const x=+String(v.valor||0).replace(',','.');return isFinite(x)?x:0}
+function cardVendas(J,n,cheio){
+ const funil=ST.tab==='b2c'||ST.tab==='b2b'?ST.tab:'';
+ const lista=VENDAS.filter(v=>{const d=String(v.data_hora||'').slice(0,10);return d>=J.ini&&d<=J.fim&&(!funil||String(v.funil||'b2c').toLowerCase()===funil)});
+ const reais=lista.filter(v=>!ehTesteV(v)),testes=lista.filter(ehTesteV);
+ const rec=reais.filter(v=>v.tipo==='venda_nova').reduce((s,v)=>s+valorV(v),0);
+ const tit=cheio?'Vendas do período':'Últimas vendas';
+ const sub=`${nf0.format(reais.length)} ${reais.length===1?'venda real':'vendas reais'} · ${brl(rec)}${testes.length?` · ${testes.length} de teste (fora dos totais)`:''}`;
+ const btn=cheio?`<button class="pill ${ST.testes?'on':''}" data-testes="1" style="font-size:12px">${ST.testes?'Tirar testes dos totais':'Somar testes nos totais'}</button>`:'';
+ if(!lista.length)return `<div class="g card"><div class="ct"><div><h3>${tit}</h3><p>Cada venda da Stripe com canal, valor, plano e cliente</p></div>${btn}</div><div class="empty">Nenhuma venda no período. Assim que a Stripe confirmar um pagamento, ela aparece aqui na próxima atualização (de hora em hora).</div></div>`;
+ const linha=v=>{const [cn,cd]=canalVenda(v);const t=ehTesteV(v);const plano=v.plano_nome||PLANO_NOME[v.plano]||v.plano||'—';const ciclo=v.ciclo?` ${v.ciclo}`:'';
+  const tipo=v.tipo==='inicio_teste'?'<span class="tag" style="color:#b78cff;background:#b78cff22">7 dias grátis</span>':'';
+  const tst=t?'<span class="tag" style="color:#ffd38a;background:#ffd38a22">TESTE</span>':'';
+  const pag=[v.lp&&v.lp!=='(sem lp)'?'lead em '+v.lp:'',v.pagina_checkout?'checkout em '+v.pagina_checkout:''].filter(Boolean).join(' → ');
+  const cli=`<b>${esc(v.cliente_nome||'Sem nome')}</b><br><span style="color:#9fb0c6;font-size:12px">${esc(v.cliente_email||'')}${v.cliente_telefone?' · '+esc(fmtTel(v.cliente_telefone)):''}</span>`;
+  const dt=String(v.data_hora||'');const dtx=dt.length>=16?fmtD(dt.slice(0,10))+' '+dt.slice(11,16):dt;
+  if(MOB())return `<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);margin-bottom:8px${t?';opacity:.85':''}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:18px;font-weight:800">${v.tipo==='inicio_teste'?'R$ 0':brl(valorV(v))}</span><span>${tst} ${tipo}</span></div><div style="margin-top:6px">${cli}</div><div style="margin-top:6px;font-size:12.5px;color:#dfe7f2">${esc(plano+ciclo)} · ${esc(FP(v.forma_pagamento))} · ${esc(dtx)}</div><div style="margin-top:4px;font-size:12.5px"><b>Canal:</b> ${esc(cn)}${cd?` <span style="color:#9fb0c6">(${esc(cd)})</span>`:''}</div>${pag?`<div style="font-size:12px;color:#9fb0c6;margin-top:2px">${esc(pag)}</div>`:''}</div>`;
+  return `<tr${t?' style="opacity:.85"':''}><td>${esc(dtx)}</td><td>${cli}</td><td>${esc(plano+ciclo)}<br><span style="color:#9fb0c6;font-size:12px">${esc(FP(v.forma_pagamento))}</span></td><td><b>${v.tipo==='inicio_teste'?'R$ 0':brl(valorV(v))}</b></td><td>${esc(cn)}${cd?`<br><span style="color:#9fb0c6;font-size:12px">${esc(cd)}</span>`:''}</td><td style="font-size:12.5px">${esc(pag||'—')}</td><td>${tst} ${tipo}</td></tr>`};
+ const corpo=MOB()?lista.slice(0,n).map(linha).join(''):`<table class="vtab"><tr><th>Data</th><th>Cliente</th><th>Plano</th><th>Valor</th><th>Canal</th><th>Página</th><th></th></tr>${lista.slice(0,n).map(linha).join('')}</table>`;
+ return `<div class="g card"><div class="ct"><div><h3>${tit}</h3><p>${sub}</p></div>${btn}</div>${corpo}</div>`}
 function fmtD(s){const [y,m,d]=s.split('-');return d+'/'+m}
 function nomeOrigem(o){return {LP:'Landing page',meta_form:'Formulário Meta','Form nativo Meta':'Formulário Meta',WhatsApp:'WhatsApp',historico_teste:'Histórico (teste)'}[o]||o}
 function tabelaLP(cur,n){const g=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'lp').map(([k,s])=>({k,...s})).filter(x=>x.leads||x.gasto||x.qualificados||x.vendas||x.visitas||x.checkouts);
@@ -282,8 +312,9 @@ function vazio(t,s,m){return `<div class="g card"><div class="ct"><div><h3>${t}<
 function fim(H){H.push(`<div class="foot"><span>Fontes: Meta Ads · Google Ads · GA4 · Clarity · PostHog · Clint CRM · Stripe</span><span class="hide-m">MOMAI · Painel de resultados</span></div>`);
  document.getElementById('app').innerHTML=H.join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'})});
+ document.querySelectorAll('[data-testes]').forEach(b=>b.onclick=()=>{ST.testes=!ST.testes;render()});
  document.querySelectorAll('select[data-f]').forEach(s=>s.onchange=()=>{ST[s.dataset.f]=s.value;render()})}
-function carregar(d){META=d.meta||{};const h=d.h;ROWS=d.rows.map(r=>{const o={};h.forEach((k,i)=>o[k]=NUM.includes(k)?(+String(r[i]).replace(',','.')||0):String(r[i]==null?'':r[i]));return o}).map(o=>{if(o.lp&&o.lp!=='(sem lp)'){let l=o.lp.split('?')[0].replace(/\/obrigado\/?$/,'').replace(/\/$/,'')||'/';o.lp=l}return o}).filter(o=>!(o.lp&&NAO_LP.test(o.lp)));render()}
+function carregar(d){META=d.meta||{};VENDAS=(d.vendas||[]).filter(v=>v.tipo==='venda_nova'||v.tipo==='inicio_teste');const h=d.h;ROWS=d.rows.map(r=>{const o={};h.forEach((k,i)=>o[k]=NUM.includes(k)?(+String(r[i]).replace(',','.')||0):String(r[i]==null?'':r[i]));return o}).map(o=>{if(o.lp&&o.lp!=='(sem lp)'){let l=o.lp.split('?')[0].replace(/\/obrigado\/?$/,'').replace(/\/$/,'')||'/';o.lp=l}return o}).filter(o=>!(o.lp&&NAO_LP.test(o.lp)));render()}
 /* Regra Alê 16/12: só a home e as LPs B2C e B2B; blog e páginas legais ficam fora. LP nova entra sozinha. */
 const NAO_LP=/^\/(blog|privacidade|politica|termos|404)(\/|$)/i;
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.body.classList.contains('mob')!==MOB())render()},150)});
