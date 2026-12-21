@@ -150,7 +150,7 @@ const S={
 const sv=(k,c)=>`<svg viewBox="0 0 24 24" style="color:${c||'currentColor'}">${S[k]}</svg>`;
 const NUM=['gasto','impressoes','alcance','cliques','cliques_link','video_3s','thruplay','views_lp','leads','qualificados','testes','vendas','receita','negocios_etapa','ordem_etapa','visitas_site','checkouts','whatsapp_cliques','leads_site'];
 const ST={tab:'b2c',periodo:'30',plataforma:'',lp:'',origem:'',testes:new URLSearchParams(location.search).get('teste')==='1'};
-let ROWS=[],META={},VENDAS=[];
+let ROWS=[],META={},VENDAS=[],PLACAR=[];
 const MOB=()=>window.innerWidth<760;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -209,8 +209,9 @@ function render(){
  const perTxt=(PER.find(p=>p[0]===ST.periodo)||[,''])[1];
  const atual=META.atualizado?`Atualizado ${esc(META.atualizado)}`:'Atualiza de hora em hora';
  H.push(`<div class="g hdr"><div class="brand"><div class="logo">M</div><div><h1>Resultados${MOB()?"<br>":" "}MOMAI</h1><div class="sub">Funis, campanhas, CRM e redes sociais em um só lugar</div></div></div><div style="display:flex;gap:14px;align-items:center">${ST.testes?'<span class="chip" style="color:#ffd38a;border-color:rgba(255,211,138,.4)">Com dados de teste</span>':''}<span class="chip hide-m">${perTxt} · vs. período anterior</span>${MOB()?`<span class="chip">${esc(META.atualizado?("Atualizado "+META.atualizado):"De hora em hora")}</span>`:""}<div class="live"><span class="dot"></span><span class="t">${atual}</span></div></div></div>`);
- const tabs=[['b2c','Pessoa física','heart'],['b2b','Empresas','bld'],['vendas','Vendas','cash'],['lps','LPs','page'],['criativos','Criativos','play'],['redes','Redes sociais','star']];
+ const tabs=[['b2c','Pessoa física','heart'],['b2b','Empresas','bld'],['vendas','Vendas','cash'],['lps','LPs','page'],['criativos','Criativos','play'],['redes','Redes sociais','star'],['placar','Placar agentes','tgt']];
  H.push(`<div class="g nav">${tabs.map(t=>`<button class="pill ${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${sv(t[2])}${t[1]}</button>`).join('')}</div>`);
+ if(ST.tab==='placar'){H.push(cardPlacar());fim(H);return}
  const FIX={plataforma:['Meta','Google','Redes sociais','WhatsApp direto','Vendedor','Outros','Sem origem'],lp:['/','/teste-gratis-7-dias-v1','/planos-v1','/quiz-teste-gratis-v1','/quiz-planos-v1','/demo-v1','/empresas-v1','/links'].filter(l=>!NAO_LP.test(l)),origem:['LP','Form nativo Meta','WhatsApp','Vendedor','Sem origem']};
  const uniq=k=>[...new Set([...(FIX[k]||[]),...ROWS.filter(r=>ST.testes||r.teste!=='sim').map(r=>r[k]).filter(v=>v&&v!=='(sem lp)')])];
  H.push(`<div class="g filters"><label class="f"><small>Período</small><select data-f="periodo">${opt(PER,ST.periodo)}</select></label><label class="f"><small>Plataforma</small><select data-f="plataforma">${opt(uniq('plataforma'),ST.plataforma,'Meta + Google')}</select></label><label class="f"><small>Landing page</small><select data-f="lp">${opt(uniq('lp').map(l=>[l,l==='/'?'Home (/)':l==='/links'?'Links das redes (/links)':l]),ST.lp,'Todas')}</select></label><label class="f"><small>Origem do lead</small><select data-f="origem">${opt(uniq('origem').map(o=>[o,nomeOrigem(o)]),ST.origem,'Todas')}</select></label></div>`);
@@ -296,6 +297,17 @@ function cardVendas(J,n,cheio){
   return `<tr${t?' style="opacity:.85"':''}><td style="white-space:nowrap">${esc(dtx)}</td><td>${cli}</td><td>${esc(plano+ciclo)}<br><span style="color:#9fb0c6;font-size:12px">${esc(FP(v.forma_pagamento))}</span></td><td style="white-space:nowrap"><b>${v.tipo==='inicio_teste'?'R$ 0':brl(valorV(v))}</b></td><td>${esc(cn)}${cd?`<br><span style="color:#9fb0c6;font-size:12px">${esc(cd)}</span>`:''}</td><td style="font-size:12.5px">${esc(pag||'—')}${pc?`<br><span style="color:#9fb0c6">${esc(pc)}</span>`:''}</td><td>${tst} ${tipo}</td></tr>`};
  const corpo=MOB()?lista.slice(0,n).map(linha).join(''):`<table class="vtab"><tr><th>Data</th><th>Cliente</th><th>Plano</th><th>Valor</th><th>Canal</th><th>Página</th><th></th></tr>${lista.slice(0,n).map(linha).join('')}</table>`;
  return `<div class="g card"><div class="ct"><div><h3>${tit}</h3><p>${sub}</p></div>${btn}</div>${corpo}</div>`}
+function cardPlacar(){
+ const P=PLACAR||[];
+ if(!P.length)return vazio('Placar dos agentes','De 2 a 3 números por agente, revisados toda segunda às 9h41.','O placar aparece aqui assim que a aba "Placar agentes" da planilha central for lida na próxima atualização.');
+ const COR={verde:'#7ee2b8',amarelo:'#f4c28a',vermelho:'#ff5a6e'};const cor=s=>COR[String(s||'').toLowerCase()]||'#8a96a8';
+ const ag=[...new Set(P.map(r=>r.agente))];
+ const cont=k=>P.filter(r=>String(r.status||'').toLowerCase()===k).length;
+ const resumo=`${ag.length} agentes · ${P.length} números · <span style="color:#7ee2b8">${cont('verde')} no alvo</span> · <span style="color:#f4c28a">${cont('amarelo')} perto</span> · <span style="color:#ff5a6e">${cont('vermelho')} fora</span> · ${P.length-cont('verde')-cont('amarelo')-cont('vermelho')} sem dado`;
+ const card=a=>{const L=P.filter(r=>r.agente===a);const area=L[0].area||'';
+  return `<div style="padding:14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h4 style="margin:0;font-size:15px">${esc(a)}</h4><span style="color:#9fb0c6;font-size:12px">${esc(area)}</span></div>${L.map(r=>{const c=cor(r.status);const sd=!COR[String(r.status||'').toLowerCase()];
+  return `<div style="display:flex;gap:10px;align-items:flex-start;margin-top:10px"><span style="flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px;background:${c};box-shadow:0 0 8px ${c}"></span><div style="flex:1;min-width:0"><div style="font-size:13px">${esc(r.indicador)}</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:2px;font-size:12px;color:#9fb0c6"><span><b style="color:${sd?'#9fb0c6':'#f4f6f9'};font-size:14px">${esc(r.valor_atual||'sem dado')}</b></span><span>meta ${esc(r.meta||'—')}</span>${r.base_data?`<span>${esc(r.base_data)}</span>`:''}</div>${r.observacao?`<div style="font-size:11.5px;color:#8a96a8;margin-top:2px">${esc(r.observacao)}</div>`:''}</div></div>`}).join('')}</div>`};
+ return `<div class="g card"><div class="ct"><div><h3>Placar dos agentes</h3><p>${resumo}</p></div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${MOB()?'100%':'300px'},1fr));gap:12px">${ag.map(card).join('')}</div><p style="color:#8a96a8;font-size:12px;margin-top:12px">Fonte: aba "Placar agentes" da planilha central. Cada agente atualiza o seu número toda segunda antes da revisão das 9h41.</p></div>`}
 function fmtD(s){const [y,m,d]=s.split('-');return d+'/'+m}
 function nomeOrigem(o){return {LP:'Landing page',meta_form:'Formulário Meta','Form nativo Meta':'Formulário Meta',WhatsApp:'WhatsApp',historico_teste:'Histórico (teste)'}[o]||o}
 function tabelaLP(cur,n){const g=grupo(cur.filter(r=>r.tipo_linha!=='etapa'),'lp').map(([k,s])=>({k,...s})).filter(x=>x.leads||x.gasto||x.qualificados||x.vendas||x.visitas||x.checkouts);
@@ -320,7 +332,7 @@ function fim(H){H.push(`<div class="foot"><span>Fontes: Meta Ads · Google Ads �
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'})});
  document.querySelectorAll('[data-testes]').forEach(b=>b.onclick=()=>{ST.testes=!ST.testes;render()});
  document.querySelectorAll('select[data-f]').forEach(s=>s.onchange=()=>{ST[s.dataset.f]=s.value;render()})}
-function carregar(d){META=d.meta||{};VENDAS=(d.vendas||[]).filter(v=>v.tipo==='venda_nova'||v.tipo==='inicio_teste');const h=d.h;ROWS=d.rows.map(r=>{const o={};h.forEach((k,i)=>o[k]=NUM.includes(k)?(+String(r[i]).replace(',','.')||0):String(r[i]==null?'':r[i]));return o}).map(o=>{if(o.lp&&o.lp!=='(sem lp)'){let l=o.lp.split('?')[0].replace(/\/obrigado\/?$/,'').replace(/\/$/,'')||'/';o.lp=l}return o}).filter(o=>!(o.lp&&NAO_LP.test(o.lp)));render()}
+function carregar(d){META=d.meta||{};PLACAR=d.placar||[];VENDAS=(d.vendas||[]).filter(v=>v.tipo==='venda_nova'||v.tipo==='inicio_teste');const h=d.h;ROWS=d.rows.map(r=>{const o={};h.forEach((k,i)=>o[k]=NUM.includes(k)?(+String(r[i]).replace(',','.')||0):String(r[i]==null?'':r[i]));return o}).map(o=>{if(o.lp&&o.lp!=='(sem lp)'){let l=o.lp.split('?')[0].replace(/\/obrigado\/?$/,'').replace(/\/$/,'')||'/';o.lp=l}return o}).filter(o=>!(o.lp&&NAO_LP.test(o.lp)));render()}
 /* Regra Alê 16/12: só a home e as LPs B2C e B2B; blog e páginas legais ficam fora. LP nova entra sozinha. */
 const NAO_LP=/^\/(blog|privacidade|politica|termos|404)(\/|$)/i;
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.body.classList.contains('mob')!==MOB())render()},150)});
