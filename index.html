@@ -29,6 +29,17 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
 .pill svg{width:18px;height:18px;opacity:.85}
 .pill.on{background:linear-gradient(145deg,#ff5a6e,#d42a43);color:#fff;box-shadow:0 10px 26px rgba(229,56,79,.45),inset 0 1px 0 rgba(255,255,255,.45)}
 .filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px}
+.filters.cbtn{grid-template-columns:1fr minmax(170px,auto) 1fr 1fr 1fr}
+.upd{border-radius:16px;border:0;cursor:pointer;font:700 16px 'Plus Jakarta Sans',sans-serif;color:#fff;background:linear-gradient(135deg,#D42D45,#e8566b);padding:10px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;box-shadow:0 6px 18px rgba(212,45,69,.35)}
+.upd small{font-weight:500;font-size:11px;opacity:.9}
+.upd[disabled]{cursor:default;opacity:.75}
+.upd .ic{display:inline-block;margin-right:6px}
+.upd.girando .ic{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.fontes{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0 16px 12px;font-size:12px;color:#c9d4e3}
+.fontes .ok{color:#7fe0c3}.fontes .at{color:#ffd38a}.fontes .er{color:#ff9aa8}
+body.mob .filters.cbtn{grid-template-columns:1fr 1fr}
+body.mob .upd{font-size:15px;min-height:58px}
 .f{border-radius:16px;background:rgba(5,9,18,.35);border:1px solid var(--line);padding:10px 14px}
 .f small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
 .f b{display:block;font-size:15px;font-weight:600;margin-top:3px}
@@ -213,7 +224,8 @@ function render(){
  H.push(`<div class="g nav">${tabs.map(t=>`<button class="pill ${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${sv(t[2])}${t[1]}</button>`).join('')}</div>`);
  const FIX={plataforma:['Meta','Google','Redes sociais','WhatsApp direto','Vendedor','Outros','Sem origem'],lp:['/','/teste-gratis-7-dias-v1','/planos-v1','/quiz-teste-gratis-v1','/quiz-planos-v1','/demo-v1','/empresas-v1','/links'].filter(l=>!NAO_LP.test(l)),origem:['LP','Form nativo Meta','WhatsApp','Vendedor','Sem origem']};
  const uniq=k=>[...new Set([...(FIX[k]||[]),...ROWS.filter(r=>ST.testes||r.teste!=='sim').map(r=>r[k]).filter(v=>v&&v!=='(sem lp)')])];
- H.push(`<div class="g filters"><label class="f"><small>Período</small><select data-f="periodo">${opt(PER,ST.periodo)}</select></label><label class="f"><small>Plataforma</small><select data-f="plataforma">${opt(uniq('plataforma'),ST.plataforma,'Meta + Google')}</select></label><label class="f"><small>Landing page</small><select data-f="lp">${opt(uniq('lp').map(l=>[l,l==='/'?'Home (/)':l==='/links'?'Links das redes (/links)':l]),ST.lp,'Todas')}</select></label><label class="f"><small>Origem do lead</small><select data-f="origem">${opt(uniq('origem').map(o=>[o,nomeOrigem(o)]),ST.origem,'Todas')}</select></label></div>`);
+ H.push(`<div class="g filters cbtn"><label class="f"><small>Período</small><select data-f="periodo">${opt(PER,ST.periodo)}</select></label>${botaoAtualizar()}<label class="f"><small>Plataforma</small><select data-f="plataforma">${opt(uniq('plataforma'),ST.plataforma,'Meta + Google')}</select></label><label class="f"><small>Landing page</small><select data-f="lp">${opt(uniq('lp').map(l=>[l,l==='/'?'Home (/)':l==='/links'?'Links das redes (/links)':l]),ST.lp,'Todas')}</select></label><label class="f"><small>Origem do lead</small><select data-f="origem">${opt(uniq('origem').map(o=>[o,nomeOrigem(o)]),ST.origem,'Todas')}</select></label></div>`);
+ H.push(linhaFontes());
 
  if(ST.tab==='vendas'){H.push(cardVendas(J,99,true));fim(H);return}
  if(ST.tab==='redes'){H.push(vazio('Redes sociais','Seguidores, alcance e melhores vídeos do Instagram e do Facebook.','Esta aba se liga sozinha quando o token da Meta for colado no script (aguardando a Lion Forge aprovar o app MOMAI Dashboard).'));fim(H);return}
@@ -319,7 +331,25 @@ function fim(H){H.push(`<div class="foot"><span>Fontes: Meta Ads · Google Ads �
  document.getElementById('app').innerHTML=H.join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'})});
  document.querySelectorAll('[data-testes]').forEach(b=>b.onclick=()=>{ST.testes=!ST.testes;render()});
+ const ub=document.getElementById('btnAtualizar');if(ub)ub.onclick=atualizarAgora;
  document.querySelectorAll('select[data-f]').forEach(s=>s.onchange=()=>{ST[s.dataset.f]=s.value;render()})}
+/* Botão Atualizar (pedido Alê 23/12): busca os dados na hora no Apps Script; trava 60 s; sem custo de n8n nem crédito */
+const UPD={busy:false,ate:0,msg:'',erro:''};
+function hm(d){return d.toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})}
+function botaoAtualizar(){const espera=Math.max(0,Math.ceil((UPD.ate-Date.now())/1000));
+ const sub=UPD.busy?'buscando os dados…':(espera>0?`de novo em ${espera} s`:(UPD.msg||(META.atualizado?('Atualizado '+META.atualizado):'')));
+ return `<button id="btnAtualizar" class="upd ${UPD.busy?'girando':''}" ${UPD.busy||espera>0?'disabled':''}><span><span class="ic">↻</span>${UPD.busy?'Atualizando…':'Atualizar'}</span><small>${esc(sub)}</small></button>`}
+function linhaFontes(){const F=META.fontes||[];if(!F.length&&!UPD.erro)return '';
+ const it=F.map(f=>`<span class="${f.cls||'ok'}">${f.cls==='er'?'⚠ ':f.cls==='at'?'● ':'✓ '}${esc(f.nome)}: ${esc(f.txt)}</span>`);
+ if(UPD.erro)it.unshift(`<span class="er">⚠ ${esc(UPD.erro)}</span>`);
+ return `<div class="fontes">${it.join('')}</div>`}
+function atualizarAgora(){if(UPD.busy||Date.now()<UPD.ate||!TOKEN)return;UPD.busy=true;UPD.erro='';render();
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:TOKEN,acao:'atualizar'})}).then(r=>r.json()).then(d=>{
+  UPD.busy=false;UPD.ate=Date.now()+60000;
+  if(d.erro){UPD.erro=d.erro==='aguarde'?'Alguém acabou de atualizar. Tente de novo em 1 minuto.':'Não consegui atualizar agora. Os números abaixo são da última atualização.';render();return}
+  const agora=hm(new Date());UPD.msg='Atualizado às '+agora;d.meta=d.meta||{};d.meta.atualizado='às '+agora;if(d.meta&&d.meta.falhou)UPD.erro='Uma fonte não respondeu: '+d.meta.falhou+'. As outras foram atualizadas.';carregar(d)})
+ .catch(()=>{UPD.busy=false;UPD.ate=Date.now()+15000;UPD.erro='Sem conexão com os dados agora. Tente de novo em instantes.';render()});
+ const tk=setInterval(()=>{if(!UPD.busy&&Date.now()>=UPD.ate){clearInterval(tk)}const b=document.getElementById('btnAtualizar');if(b&&!UPD.busy){const t=document.createElement('div');t.innerHTML=botaoAtualizar();b.replaceWith(t.firstChild);const nb=document.getElementById('btnAtualizar');if(nb)nb.onclick=atualizarAgora}},1000)}
 function carregar(d){META=d.meta||{};VENDAS=(d.vendas||[]).filter(v=>v.tipo==='venda_nova'||v.tipo==='inicio_teste');const h=d.h;ROWS=d.rows.map(r=>{const o={};h.forEach((k,i)=>o[k]=NUM.includes(k)?(+String(r[i]).replace(',','.')||0):String(r[i]==null?'':r[i]));return o}).map(o=>{if(o.lp&&o.lp!=='(sem lp)'){let l=o.lp.split('?')[0].replace(/\/obrigado\/?$/,'').replace(/\/$/,'')||'/';o.lp=l}return o}).filter(o=>!(o.lp&&NAO_LP.test(o.lp)));render()}
 /* Regra Alê 16/12: só a home e as LPs B2C e B2B; blog e páginas legais ficam fora. LP nova entra sozinha. */
 const NAO_LP=/^\/(blog|privacidade|politica|termos|404)(\/|$)/i;
